@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkyReserve — Airline Reservation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='integration.css') }}">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <div class="plane plane-one">✈</div>
+  <div class="plane plane-two">✈</div>
+
+  <header class="topbar glass">
+    <a class="brand" href="#home" aria-label="SkyReserve home">
+      <span class="brand-mark">✈</span>
+      <span>SKY<span>RESERVE</span></span>
+    </a>
+    <nav>
+      <a href="#search">Flights</a>
+      <a href="#manage">Manage</a>
+      <a href="#admin">Operations</a>
+    </nav>
+    <div class="auth-area" id="authArea">
+      <button class="nav-cta" id="openAuth" type="button">Sign in</button>
+    </div>
+    <button class="nav-cta" data-scroll="#search" id="bookCta">Book a flight</button>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span></span> SMART AIRLINE RESERVATION</div>
+        <h1>Fly <em>further.</em><br>Book <strong>smarter.</strong></h1>
+        <p>Search scheduled flights, choose your seat, register as a passenger, pay securely, and manage your booking from one glass-style dashboard.</p>
+        <div class="hero-stats">
+          <div><strong>3</strong><span>Seed routes</span></div>
+          <div><strong>3</strong><span>Cabin classes</span></div>
+          <div><strong>24/7</strong><span>Digital booking</span></div>
+        </div>
+      </div>
+
+      <div class="search-card glass" id="search">
+        <div class="card-heading">
+          <div>
+            <span class="section-kicker">SEARCH FLIGHTS</span>
+            <h2>Where are you flying?</h2>
+          </div>
+          <div class="round-icon">✈</div>
+        </div>
+
+        <form id="searchForm">
+          <div class="field-grid">
+            <label>
+              <span>From</span>
+              <select id="fromAirport" required>
+                <option value="">Departure airport</option>
+                <option value="KHI">KHI — Karachi</option>
+                <option value="JFK">JFK — New York</option>
+                <option value="DXB">DXB — Dubai</option>
+                <option value="LHR">LHR — London</option>
+                <option value="HKG">HKG — Hong Kong</option>
+                <option value="SIN">SIN — Singapore</option>
+              </select>
+            </label>
+            <button type="button" class="swap" id="swapAirports" title="Swap airports">⇄</button>
+            <label>
+              <span>To</span>
+              <select id="toAirport" required>
+                <option value="">Arrival airport</option>
+                <option value="KHI">KHI — Karachi</option>
+                <option value="JFK">JFK — New York</option>
+                <option value="DXB">DXB — Dubai</option>
+                <option value="LHR">LHR — London</option>
+                <option value="HKG">HKG — Hong Kong</option>
+                <option value="SIN">SIN — Singapore</option>
+              </select>
+            </label>
+            <label>
+              <span>Date <small>(optional)</small></span>
+              <input type="date" id="flightDate">
+            </label>
+          </div>
+          <button class="primary-btn full" type="submit"><span>Search flights</span><span>→</span></button>
+        </form>
+        <p class="hint">Airport codes and available routes are driven by your PostgreSQL seed data.</p>
+      </div>
+    </section>
+
+    <section class="section" id="resultsSection">
+      <div class="section-title">
+        <div><span class="section-kicker">LIVE RESULTS</span><h2>Available flights</h2></div>
+        <span id="resultCount" class="result-pill">0 flights</span>
+      </div>
+      <div id="flightResults" class="flight-list empty-state">
+        <div class="empty-icon">✈</div>
+        <h3>Search for a route</h3>
+        <p>Your scheduled flights will appear here.</p>
+      </div>
+    </section>
+
+    <section class="section workflow-section">
+      <div class="section-title">
+        <div><span class="section-kicker">RESERVATION FLOW</span><h2>Simple from takeoff to payment</h2></div>
+      </div>
+      <div class="steps">
+        <div class="step glass"><b>01</b><span>Search</span><p>Find a scheduled route and date.</p></div>
+        <div class="step glass"><b>02</b><span>Seat</span><p>Pick an available economy, business, or first seat.</p></div>
+        <div class="step glass"><b>03</b><span>Passenger</span><p>Create the passenger record with passport details.</p></div>
+        <div class="step glass"><b>04</b><span>Pay</span><p>Record a completed payment against the booking.</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="manage">
+      <div class="section-title">
+        <div><span class="section-kicker">MANAGE BOOKING</span><h2>Your journey, under control</h2></div>
+      </div>
+      <div class="manage-grid">
+        <div class="glass panel">
+          <div class="panel-icon">◉</div>
+          <h3>My bookings</h3>
+          <p>Load your booking history from the API (sign in required).</p>
+          <div class="inline-form">
+            <button class="secondary-btn" id="loadBookings" type="button">Load my bookings</button>
+          </div>
+          <div id="bookingsResult" class="mini-results"></div>
+        </div>
+        <div class="glass panel">
+          <div class="panel-icon">×</div>
+          <h3>Cancel a booking</h3>
+          <p>Cancel a booking using its booking reference. Cancellation releases its ticket seats.</p>
+          <div class="inline-form">
+            <input id="cancelReference" maxlength="40" placeholder="e.g. 9F3A61C2...">
+            <button class="danger-btn" id="cancelBooking" type="button">Cancel</button>
+          </div>
+          <div id="cancelResult" class="mini-results"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="admin">
+      <div class="section-title">
+        <div><span class="section-kicker">OPERATIONS</span><h2>Admin intelligence</h2></div>
+        <button class="secondary-btn" id="refreshAdmin" type="button">Refresh data</button>
+      </div>
+
+      <div class="glass panel" style="margin-bottom:16px" id="adminGate">
+        <div class="gate-notice">
+          <div class="empty-icon">🔐</div>
+          <h3>Sign in with an admin account</h3>
+          <p>The operations dashboard, reports and flight management require an admin-role access token. Promote a demo account with the SQL snippet in the README.</p>
+        </div>
+      </div>
+
+      <div id="adminContent" class="hidden">
+      <div class="glass panel ai-discount-panel">
+        <div class="ai-dashboard-heading">
+          <span class="section-kicker">AI PRICING LAB</span>
+          <h3>AI Discount Dashboard</h3>
+          <p>Estimate how different discounts may affect booking probability and expected revenue.</p>
+        </div>
+
+        <form id="aiDiscountForm">
+          <div class="ai-discount-form-grid">
+            <label>
+              <span>Previous bookings</span>
+              <input id="aiPreviousBookings" type="number" min="0" max="10000" step="1" required>
+            </label>
+            <label>
+              <span>Searches in last 30 days</span>
+              <input id="aiSearchesLast30Days" type="number" min="0" max="100000" step="1" required>
+            </label>
+            <label>
+              <span>Days before departure</span>
+              <input id="aiDaysBeforeDeparture" type="number" min="0" max="3650" step="1" required>
+            </label>
+            <label>
+              <span>Base fare ($)</span>
+              <input id="aiBaseFare" type="number" min="0.01" max="1000000" step="0.01" required>
+            </label>
+            <label>
+              <span>Route popularity (0 to 1)</span>
+              <input id="aiRoutePopularity" type="number" min="0" max="1" step="0.01" required>
+            </label>
+            <label>
+              <span>Previous offer acceptance rate (0 to 1)</span>
+              <input id="aiOfferAcceptanceRate" type="number" min="0" max="1" step="0.01" required>
+            </label>
+          </div>
+
+          <p class="hint">For rates, enter a decimal between 0 and 1. For example, 0.8 means 80%.</p>
+          <button id="aiDiscountSubmit" class="primary-btn" type="submit">Get AI recommendation</button>
+        </form>
+
+        <div id="aiDiscountMessage" class="hidden" role="status" aria-live="polite"></div>
+
+        <div id="aiDiscountResults" class="hidden ai-discount-results" aria-live="polite">
+          <h3>Recommended offer</h3>
+          <div class="admin-grid ai-recommendation-metrics">
+            <div class="glass metric">
+              <span>Recommended discount</span>
+              <strong id="aiRecommendedDiscount">—</strong>
+            </div>
+            <div class="glass metric">
+              <span>Recommended ticket price</span>
+              <strong id="aiRecommendedPrice">—</strong>
+            </div>
+            <div class="glass metric">
+              <span>Predicted booking probability</span>
+              <strong id="aiBookingProbability">—</strong>
+            </div>
+            <div class="glass metric">
+              <span>Expected revenue</span>
+              <strong id="aiExpectedRevenue">—</strong>
+            </div>
+          </div>
+
+          <div class="glass admin-table-wrap">
+            <div class="table-head">
+              <h3>Compare discount options</h3>
+              <span>Model estimates</span>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Discount</th>
+                    <th>Ticket price</th>
+                    <th>Booking probability</th>
+                    <th>Expected revenue</th>
+                  </tr>
+                </thead>
+                <tbody id="aiDiscountOptionsBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <p class="hint">Educational model estimates only. Expected revenue is not profit or a guarantee of actual bookings.</p>
+        </div>
+      </div>
+
+        <div class="admin-grid">
+          <div class="glass metric"><span>Flights tracked</span><strong id="metricFlights">—</strong><small>occupancy view</small></div>
+          <div class="glass metric"><span>Total seats sold</span><strong id="metricSold">—</strong><small>active tickets</small></div>
+          <div class="glass metric"><span>Available seats</span><strong id="metricAvailable">—</strong><small>current inventory</small></div>
+          <div class="glass metric"><span>Revenue</span><strong id="metricRevenue">—</strong><small>flight occupancy view</small></div>
+        </div>
+
+        <div class="glass admin-table-wrap" style="margin-bottom:16px">
+          <div class="table-head"><h3>Schedule a new flight</h3><span>POST /api/admin/flights</span></div>
+          <div style="padding:18px 20px">
+            <form id="scheduleForm" class="schedule-form">
+              <label><span>Flight number</span><input id="newFlightNumber" placeholder="PK901" required></label>
+              <label><span>Airplane</span><select id="newAirplaneId" required></select></label>
+              <label><span>Departure airport</span><select id="newDepAirport" required></select></label>
+              <label><span>Arrival airport</span><select id="newArrAirport" required></select></label>
+              <label class="full-row"><span>Scheduled departure (with timezone)</span><input id="newDepTime" type="datetime-local" step="1" required></label>
+              <label class="full-row"><span>Scheduled arrival (with timezone)</span><input id="newArrTime" type="datetime-local" step="1" required></label>
+              <label><span>Base price (USD)</span><input id="newBasePrice" type="number" min="0.01" step="0.01" required placeholder="850.00"></label>
+              <label><span>&nbsp;</span><button class="primary-btn" type="submit"><span>Create flight</span><span>→</span></button></label>
+            </form>
+            <div id="scheduleResult" class="mini-results"></div>
+          </div>
+        </div>
+
+        <div class="glass admin-table-wrap">
+          <div class="table-head"><h3>Flight occupancy</h3><span>v_flight_occupancy</span></div>
+          <div class="table-scroll"><table><thead><tr><th>Flight</th><th>Route</th><th>Departure</th><th>Sold</th><th>Available</th><th>Occupancy</th><th>Revenue</th><th>Status</th><th></th></tr></thead><tbody id="occupancyBody"></tbody></table></div>
+        </div>
+
+        <div class="admin-lower">
+          <div class="glass admin-table-wrap">
+            <div class-table-head><h3>Daily revenue</h3><span>last 30 rows</span></div>
+            <div class="table-scroll"><table><thead><tr><th>Day</th><th>Transactions</th><th>Collected</th><th>Refunded</th></tr></thead><tbody id="revenueBody"></tbody></table></div>
+          </div>
+          <div class="glass admin-table-wrap">
+            <div class="table-head"><h3>Audit log</h3><span>latest 50</span></div>
+            <div class="table-scroll"><table><thead><tr><th>Table</th><th>Operation</th><th>Record</th><th>Changed</th></tr></thead><tbody id="auditBody"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="brand"><span class="brand-mark">✈</span><span>SKY<span>RESERVE</span></span></div>
+    <p>Glass UI • Flask API • PostgreSQL reservation system</p>
+  </footer>
+
+  <div class="modal-backdrop" id="bookingModal" aria-hidden="true">
+    <div class="modal glass">
+      <button class="modal-close" data-close="bookingModal" type="button">×</button>
+      <div class="modal-header">
+        <div><span class="section-kicker">BOOK YOUR SEAT</span><h2 id="modalFlightTitle">Flight</h2><p id="modalFlightMeta"></p></div>
+        <div class="plane-badge">✈</div>
+      </div>
+
+      <div class="booking-layout">
+        <div>
+          <h3 class="subheading">1. Choose a seat</h3>
+          <div class="seat-legend"><span><i class="seat-dot economy"></i>Economy</span><span><i class="seat-dot business"></i>Business</span><span><i class="seat-dot first"></i>First</span><span><i class="seat-dot selected"></i>Selected</span></div>
+          <div id="seatGrid" class="seat-grid"></div>
+          <p class="seat-note">The grid shows only seats that are still free on this flight. Prices scale with cabin class.</p>
+        </div>
+
+        <div class="booking-side">
+          <div class="fare-card">
+            <span>Selected seat</span><strong id="selectedSeat">—</strong>
+            <div class="fare-row"><span>Fare</span><b id="selectedFare">$0.00</b></div>
+            <button class="secondary-btn full" type="button" id="requestDiscountBtn" style="margin-top:12px">
+              Get AI discount offer
+            </button>
+            <div id="discountOfferPanel" class="discount-offer-panel hidden" aria-live="polite">
+              <strong id="discountOfferTitle">Your AI discount offer</strong>
+              <p id="discountOfferMessage">Request an offer to see your available discount.</p>
+              <div class="fare-row">
+                <span>Original fare</span>
+                <b id="discountOriginalFare">$0.00</b>
+              </div>
+              <div class="fare-row">
+                <span>Discounted fare</span>
+                <b id="discountedFare">$0.00</b>
+              </div>
+              <p id="discountOfferExpiry" class="discount-offer-expiry"></p>
+              <div class="discount-offer-actions">
+                <button class="primary-btn" type="button" id="applyDiscountBtn">Apply offer</button>
+                <button class="secondary-btn" type="button" id="declineDiscountBtn">Decline</button>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="subheading">2. Traveler &amp; contact</h3>
+          <form id="passengerForm" class="compact-form">
+            <label><span style="font-size:11px;color:#888">Traveler profile</span>
+              <select id="travelerSelect"><option value="">— Load or create a traveler —</option></select>
+            </label>
+            <div class="two-col"><input id="firstName" required placeholder="First name"><input id="lastName" required placeholder="Last name"></div>
+            <input id="email" type="email" required placeholder="Email">
+            <input id="phone" placeholder="Phone (optional)">
+            <input id="passport" required placeholder="Passport number">
+            <label class="date-field"><span>Date of birth</span><input id="dob" type="date" required></label>
+            <button class="primary-btn full" type="submit" id="bookButton"><span>Create booking</span><span>→</span></button>
+          </form>
+          <p class="seat-note">Creating a booking uses an existing traveler profile if one is selected, otherwise it registers a new traveler under your account.</p>
+
+          <div id="paymentPanel" class="payment-panel hidden">
+            <h3 class="subheading">3. Payment (simulated)</h3>
+            <div class="payment-total">Amount due <strong id="paymentAmount">$0.00</strong></div>
+            <p class="seat-note">This demo records a simulated payment against the booking. No real money moves.</p>
+            <button class="primary-btn full" id="payButton" type="button"><span>Complete payment ✓</span><span></span></button>
+            <div id="bookingSuccess" class="success-box"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="authModal" aria-hidden="true">
+    <div class="modal glass mini-modal">
+      <button class="modal-close" data-close="authModal" type="button">×</button>
+      <div class="modal-header">
+        <div><span class="section-kicker">ACCOUNT</span><h2 id="authTitle">Welcome</h2><p>Sign in to book and manage trips</p></div>
+        <div class="plane-badge">✈</div>
+      </div>
+      <div style="padding-top:20px">
+        <div class="auth-tabs" id="authTabs">
+          <button type="button" data-pane="login" class="active">Sign in</button>
+          <button type="button" data-pane="register">Register</button>
+          <button type="button" data-pane="verify">Verify email</button>
+          <button type="button" data-pane="forgot">Reset password</button>
+        </div>
+
+        <div class="auth-pane active" id="pane-login">
+          <form id="loginForm" class="compact-form">
+            <input id="loginIdentifier" placeholder="Username or email" required>
+            <input id="loginPassword" type="password" placeholder="Password" required>
+            <button class="primary-btn full" type="submit"><span>Sign in</span><span>→</span></button>
+          </form>
+          <p class="auth-note">Access tokens expire after 15 minutes; the session renews automatically via the secure refresh cookie.</p>
+        </div>
+
+        <div class="auth-pane" id="pane-register">
+          <form id="registerForm" class="compact-form">
+            <input id="regUsername" placeholder="Username (3-32 chars)" required minlength="3" maxlength="32">
+            <input id="regEmail" type="email" placeholder="Email" required>
+            <input id="regPassword" type="password" placeholder="Password (12-128 chars)" required minlength="12" maxlength="128">
+            <button class="primary-btn full" type="submit"><span>Create account</span><span>→</span></button>
+          </form>
+          <p class="auth-note">A 6-digit verification code is printed to the API server terminal (MAIL_MODE=console). Switch to the Verify tab and enter it.</p>
+        </div>
+
+        <div class="auth-pane" id="pane-verify">
+          <form id="verifyForm" class="compact-form">
+            <input id="verifyEmail" type="email" placeholder="Email used at registration" required>
+            <div class="two-col">
+              <input id="verifyCode" inputmode="numeric" maxlength="6" placeholder="6-digit code" required>
+              <button class="ghost-btn" id="resendCode" type="button">Resend code</button>
+            </div>
+            <button class="primary-btn full" type="submit"><span>Verify email</span><span>→</span></button>
+          </form>
+        </div>
+
+        <div class="auth-pane" id="pane-forgot">
+          <form id="forgotForm" class="compact-form">
+            <input id="resetEmail" type="email" placeholder="Email" required>
+            <button class="primary-btn full" type="submit"><span>Send reset token</span><span>→</span></button>
+          </form>
+          <form id="resetConfirmForm" class="compact-form" style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
+            <p class="auth-note" style="margin:0 0 8px">Already have a token? Enter it with a new password (12+ chars):</p>
+            <input id="resetToken" placeholder="One-time reset token" required>
+            <input id="resetNewPassword" type="password" placeholder="New password (12-128 chars)" required minlength="12" maxlength="128">
+            <button class="primary-btn full" type="submit"><span>Change password</span><span>→</span></button>
+          </form>
+          <p class="auth-note">The reset token is printed to the API server terminal in console email mode.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="manifestModal" aria-hidden="true">
+    <div class="modal glass">
+      <button class="modal-close" data-close="manifestModal" type="button">×</button>
+      <div class="modal-header">
+        <div><span class="section-kicker">PASSENGER MANIFEST</span><h2 id="manifestTitle">Flight</h2><p id="manifestMeta"></p></div>
+        <div class="plane-badge">☰</div>
+      </div>
+      <div style="padding-top:18px">
+        <div class="table-scroll"><table class="manifest-table"><thead><tr><th>Passenger</th><th>Seat</th><th>Class</th><th>Status</th><th>Reference</th></tr></thead><tbody id="manifestBody"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

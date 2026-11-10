@@ -1,0 +1,388 @@
+openapi: 3.1.0
+info:
+  title: Airline Reservation API
+  version: 2.0.0
+  description: >-
+    Backend API for the airline database project. Access tokens are opaque bearer
+    values returned by login; refresh tokens are kept in an HttpOnly cookie.
+servers:
+  - url: http://127.0.0.1:5000
+    description: Local development only
+security: []
+paths:
+  /api/health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: API and database are reachable
+  /api/auth/register:
+    post:
+      summary: Create an account and send an email verification code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, email, password]
+              properties:
+                username: {type: string, minLength: 3, maxLength: 32}
+                email: {type: string, format: email}
+                password: {type: string, minLength: 12, maxLength: 128}
+      responses:
+        '201': {description: Account created; verification is required}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/auth/verify-email:
+    post:
+      summary: Verify an email address with its single-use code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, code]
+              properties:
+                email: {type: string, format: email}
+                code: {type: string, minLength: 6, maxLength: 6}
+      responses:
+        '200': {description: Email verified}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /api/auth/login:
+    post:
+      summary: Sign in using username or email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [identifier, password]
+              properties:
+                identifier: {type: string, description: Username or email}
+                password: {type: string, format: password}
+      responses:
+        '200':
+          description: Signed in; also sets an HttpOnly refresh cookie and a CSRF cookie
+          headers:
+            Set-Cookie:
+              schema: {type: string}
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token: {type: string}
+                  token_type: {type: string, const: Bearer}
+                  expires_at: {type: string, format: date-time}
+                  user: {$ref: '#/components/schemas/User'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/auth/refresh:
+    post:
+      summary: Rotate the refresh token and issue a new access token
+      description: Requires browser credentials and X-CSRF-Token matching the signed airline_csrf cookie.
+      security: []
+      parameters:
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: New access token issued; refresh cookie rotated}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: CSRF validation failed}
+  /api/auth/logout:
+    post:
+      summary: Revoke the current token family and clear auth cookies
+      security:
+        - bearerAuth: []
+      responses:
+        '200': {description: Signed out}
+  /api/auth/me:
+    get:
+      summary: Get the currently signed-in account
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Current account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/auth/password-reset/request:
+    post:
+      summary: Request a password-reset token by email
+      description: Returns the same response whether or not an account exists.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: {type: string, format: email}
+      responses:
+        '202': {description: Generic response; check the configured email channel}
+  /api/auth/password-reset/confirm:
+    post:
+      summary: Change password using an unexpired, single-use reset token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, new_password]
+              properties:
+                token: {type: string}
+                new_password: {type: string, minLength: 12, maxLength: 128}
+      responses:
+        '200': {description: Password changed; existing sessions revoked}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /api/flights/search:
+    get:
+      summary: Search upcoming flights
+      parameters:
+        - in: query
+          name: from
+          required: true
+          schema: {type: string, pattern: '^[A-Z]{3}$'}
+        - in: query
+          name: to
+          required: true
+          schema: {type: string, pattern: '^[A-Z]{3}$'}
+        - in: query
+          name: date
+          required: false
+          description: Local departure date at the origin airport
+          schema: {type: string, format: date}
+      responses:
+        '200': {description: Matching flights and seat availability}
+  /api/flights/{flight_id}/seats:
+    get:
+      summary: List available seats for an upcoming flight
+      parameters:
+        - in: path
+          name: flight_id
+          required: true
+          schema: {type: integer}
+      responses:
+        '200': {description: Available seats and calculated fares}
+        '404': {description: Flight is missing or closed for booking}
+  /api/passengers:
+    post:
+      summary: Add a traveler profile to the current account
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [first_name, last_name, passport_no, date_of_birth]
+              properties:
+                first_name: {type: string, maxLength: 50}
+                last_name: {type: string, maxLength: 50}
+                email: {type: [string, 'null'], format: email}
+                phone: {type: [string, 'null'], maxLength: 25}
+                passport_no: {type: string, maxLength: 32}
+                date_of_birth: {type: string, format: date}
+      responses:
+        '201': {description: Traveler profile created}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/passengers/me:
+    get:
+      summary: List traveler profiles owned by the current account
+      security:
+        - bearerAuth: []
+      responses:
+        '200': {description: Current user's traveler profiles}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/bookings:
+    get:
+      summary: List the current user's bookings
+      security:
+        - bearerAuth: []
+      responses:
+        '200': {description: Current user's bookings only}
+    post:
+      summary: Book an available seat for an owned traveler profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [flight_id, passenger_id, seat_id]
+              properties:
+                flight_id: {type: integer, minimum: 1}
+                passenger_id: {type: integer, minimum: 1}
+                seat_id: {type: integer, minimum: 1}
+      responses:
+        '201': {description: Booking created}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/bookings/{reference}:
+    get:
+      summary: Get a booking belonging to the current user
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: reference
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: Booking details}
+        '404': {description: Booking not found for this account}
+  /api/bookings/{reference}/cancel:
+    post:
+      summary: Cancel a booking belonging to the current user
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: reference
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: Booking cancelled}
+        '404': {description: Booking not found for this account}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/bookings/{reference}/payments/demo:
+    post:
+      summary: Record a demo-only simulated payment
+      description: Does not charge a card or move money; amount is calculated server-side.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: reference
+          required: true
+          schema: {type: string}
+      responses:
+        '201': {description: Demo payment recorded}
+        '200': {description: Existing demo payment returned for an idempotent repeat}
+        '404': {description: Booking not found or demo payments disabled}
+  /api/admin/flights:
+    get:
+      summary: List flights for administration
+      security:
+        - bearerAuth: []
+      responses:
+        '200': {description: Admin flight list}
+        '403': {description: Admin role required}
+    post:
+      summary: Create a flight
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [flight_number, airplane_id, departure_airport, arrival_airport, scheduled_departure, scheduled_arrival, base_price]
+              properties:
+                flight_number: {type: string}
+                airplane_id: {type: integer}
+                departure_airport: {type: string, pattern: '^[A-Z]{3}$'}
+                arrival_airport: {type: string, pattern: '^[A-Z]{3}$'}
+                scheduled_departure: {type: string, format: date-time, description: Must include a timezone}
+                scheduled_arrival: {type: string, format: date-time, description: Must include a timezone}
+                base_price: {type: number, exclusiveMinimum: 0}
+      responses:
+        '201': {description: Flight created}
+        '403': {description: Admin role required}
+  /api/admin/flights/{flight_id}/status:
+    patch:
+      summary: Apply an allowed flight-status transition
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: flight_id
+          required: true
+          schema: {type: integer}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: {type: string, enum: [scheduled, delayed, boarding, departed, cancelled, completed]}
+      responses:
+        '200': {description: Flight status updated}
+        '403': {description: Admin role required}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/admin/occupancy:
+    get:
+      summary: Flight occupancy report
+      security:
+        - bearerAuth: []
+      responses:
+        '200': {description: Occupancy and revenue by flight}
+        '403': {description: Admin role required}
+  /api/admin/revenue:
+    get:
+      summary: Daily payment report
+      security:
+        - bearerAuth: []
+      responses:
+        '200': {description: Collected and refunded demo/payment totals}
+        '403': {description: Admin role required}
+  /api/admin/flights/{flight_id}/manifest:
+    get:
+      summary: Passenger manifest for a flight
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: flight_id
+          required: true
+          schema: {type: integer}
+      responses:
+        '200': {description: Passenger manifest; admin only}
+        '403': {description: Admin role required}
+  /api/admin/audit:
+    get:
+      summary: Recent booking and administration audit records
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 200, default: 50}
+      responses:
+        '200': {description: Recent audit records; admin only}
+        '403': {description: Admin role required}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Opaque
+  responses:
+    BadRequest:
+      description: Invalid input or expired token
+    Unauthorized:
+      description: Missing, invalid, or expired access token
+    Conflict:
+      description: Operation conflicts with current data (for example, seat already booked)
+  schemas:
+    User:
+      type: object
+      properties:
+        user_id: {type: integer}
+        username: {type: string}
+        email: {type: string, format: email}
+        role: {type: string, enum: [customer, admin]}

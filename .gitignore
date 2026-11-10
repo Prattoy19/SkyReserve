@@ -1,0 +1,49 @@
+﻿# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE and editor temporary files
+.idea/workspace.xml
+.idea/shelf/
+.idea/httpRequests/
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.bak_*
+
+# Build and distribution output
+build/
+dist/
+*.egg-info/
+
+# Node dependencies, if generated
+node_modules/
+
+# Local IDE project settings
+.idea/

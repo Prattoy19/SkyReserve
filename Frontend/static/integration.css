@@ -1,0 +1,36 @@
+/* SkyReserve integration additions — loaded after styles.css.
+   Original design tokens and glass style are reused; nothing is overridden. */
+
+.auth-area{display:flex;align-items:center;gap:10px;font-size:13px}
+.auth-chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:11px;padding:8px 12px}
+.auth-chip b{color:var(--yellow)}
+.role-badge{font-size:9px;letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(255,210,26,.35);color:var(--yellow);border-radius:99px;padding:2px 7px}
+.ghost-btn{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--white);padding:9px 13px;border-radius:11px;cursor:pointer;font-size:12px}
+.ghost-btn:hover{border-color:rgba(255,210,26,.5)}
+.ghost-btn.danger{border-color:rgba(255,90,90,.3);color:#ff9a9a}
+
+.auth-tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.auth-tabs button{flex:1;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#999;border-radius:11px;padding:10px;cursor:pointer;font-size:12px;font-weight:600}
+.auth-tabs button.active{background:var(--yellow);color:#000;border-color:var(--yellow)}
+.auth-pane{display:none}
+.auth-pane.active{display:block}
+.auth-pane form{display:grid;gap:9px}
+.auth-pane .hint{margin:4px 0 0}
+.auth-note{font-size:11px;color:#777;line-height:1.6;margin:0}
+
+.mini-modal{width:min(460px,100%)}
+.booking-detail{border:1px solid var(--line);border-radius:14px;padding:13px;margin-top:11px;font-size:12px;line-height:1.7}
+.booking-detail h4{margin:0 0 7px;color:var(--yellow);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.booking-actions{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.booking-actions button{font-size:11px;padding:8px 11px}
+
+.seat-note{font-size:10px;color:#777;margin:8px 0 0}
+.status-select{background:#141414;border:1px solid var(--line);color:var(--yellow);border-radius:8px;padding:5px 8px;font-size:10px}
+.schedule-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.schedule-form label{display:grid;gap:6px;font-size:10px;color:#888}
+.schedule-form .full-row{grid-column:1/-1}
+.schedule-form .primary-btn{grid-column:1/-1;margin-top:4px}
+
+.manifest-table{width:100%}
+.gate-notice{display:grid;place-items:center;text-align:center;gap:8px;padding:45px 20px;border:1px dashed var(--line);border-radius:18px;color:#777;font-size:12px}
+.gate-notice b{color:var(--yellow)}

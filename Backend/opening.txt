@@ -1,0 +1,3 @@
+﻿cd "D:\AirTkt\Skyreserve\Backend"
+
+& ".\.venv\Scripts\python.exe" -m waitress --listen=127.0.0.1:5000 wsgi:app
