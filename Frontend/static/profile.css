@@ -1,0 +1,363 @@
+﻿/* =========================================================
+   MY PROFILE — PAGE LAYOUT
+   All styles are scoped to this page.
+   ========================================================= */
+
+.profile-heading {
+  padding-bottom: 30px;
+}
+
+.profile-heading h1 {
+  margin: 12px 0;
+  font-size: clamp(38px, 5vw, 58px);
+  letter-spacing: -0.055em;
+}
+
+.profile-heading p,
+.profile-section-title p {
+  color: #999;
+  max-width: 650px;
+  line-height: 1.7;
+}
+
+.profile-overview,
+.profile-section {
+  max-width: 1196px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 22px;
+  padding-right: 22px;
+}
+
+.profile-card {
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 21px;
+}
+
+.profile-card-heading,
+.profile-form-heading,
+.profile-security-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+}
+
+.profile-card h2,
+.profile-section h2 {
+  margin: 9px 0;
+  font-size: 25px;
+  letter-spacing: -0.035em;
+}
+
+.profile-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: #aaa;
+  font-size: 11px;
+}
+
+.profile-message {
+  padding: 15px 0;
+  color: #999;
+  line-height: 1.7;
+}
+
+.profile-account-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.profile-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, .025);
+}
+
+.profile-info-item span {
+  color: #999;
+  font-size: 12px;
+}
+
+.profile-info-item strong {
+  overflow-wrap: anywhere;
+  color: #eee;
+  font-size: 15px;
+}
+
+.profile-note,
+.profile-form-notice {
+  margin: 19px 0 0;
+  color: #858585;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* Saved passengers */
+
+.profile-section {
+  padding-top: 55px;
+}
+
+.profile-section-title {
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.profile-section-title > div {
+  min-width: 0;
+}
+
+.profile-section-title p {
+  margin-top: 5px;
+}
+
+.profile-section-title .primary-btn,
+.profile-form-actions button,
+.profile-security-actions button {
+  white-space: nowrap;
+}
+
+.profile-passenger-list {
+  display: grid;
+  gap: 14px;
+}
+
+.profile-passenger-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  transition: border-color .2s, background .2s, transform .2s;
+}
+
+.profile-passenger-card:hover {
+  background: var(--glass-strong);
+  border-color: rgba(255, 210, 26, .25);
+  transform: translateY(-2px);
+}
+
+.profile-passenger-main {
+  min-width: 0;
+}
+
+.profile-passenger-main h3 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+.profile-passenger-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 19px;
+  color: #999;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.profile-passenger-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.profile-passenger-actions button {
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: #ddd;
+  background: transparent;
+  cursor: pointer;
+}
+
+.profile-passenger-actions button:hover {
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+
+.profile-passenger-actions .profile-delete-button:hover {
+  border-color: #e36b6b;
+  color: #ff8585;
+}
+
+.profile-ticket-note {
+  margin-top: 13px;
+  color: #d6b95d;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* Passenger form */
+
+.profile-passenger-form {
+  margin-top: 22px;
+  padding: 25px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.profile-form-heading {
+  margin-bottom: 22px;
+}
+
+.profile-form-heading h3 {
+  margin: 8px 0 0;
+  font-size: 21px;
+}
+
+.profile-close-button {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: #ddd;
+  background: transparent;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.profile-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.profile-field span {
+  color: #aaa;
+  font-size: 12px;
+}
+
+.profile-field input {
+  width: 100%;
+  min-height: 47px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  outline: none;
+  color: #eee;
+  background: rgba(255, 255, 255, .035);
+  font: inherit;
+  color-scheme: dark;
+}
+
+.profile-field input:focus {
+  border-color: var(--yellow);
+}
+
+.profile-field input:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.profile-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px;
+  margin-top: 23px;
+}
+
+.profile-security-card > div:first-child > p,
+.profile-security-actions p {
+  color: #999;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.profile-security-actions {
+  margin-top: 23px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.profile-security-actions strong {
+  font-size: 14px;
+}
+
+.profile-security-actions p {
+  margin: 6px 0 0;
+}
+
+.profile-security-actions .secondary-btn {
+  cursor: pointer;
+}
+
+/* Responsive layout */
+
+@media (max-width: 700px) {
+  .profile-overview,
+  .profile-section {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .profile-card {
+    padding: 20px;
+  }
+
+  .profile-account-grid,
+  .profile-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-section-title,
+  .profile-passenger-card {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .profile-section-title {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .profile-passenger-actions {
+    padding-top: 4px;
+  }
+
+  .profile-security-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .profile-security-actions button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .profile-card-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .profile-passenger-actions button {
+    flex: 1;
+  }
+
+  .profile-form-actions button {
+    width: 100%;
+  }
+}

@@ -1,0 +1,119 @@
+﻿{% extends "customer_base.html" %}
+
+{% block title %}Help & Support - SkyReserve{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='support.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="section customer-page-heading support-heading">
+  <span class="section-kicker">WE'RE HERE TO HELP</span>
+  <h1>Help &amp; Support</h1>
+  <p>Have a question about your journey? Create a support request and our team will get back to you here.</p>
+</section>
+
+<section class="customer-support-layout" id="customerSupportPage">
+  <div class="support-create-panel glass">
+    <div class="support-panel-heading">
+      <span class="section-kicker">NEW REQUEST</span>
+      <h2>How can we help?</h2>
+      <p>Tell us what's happening. Our support team will review your request.</p>
+    </div>
+
+    <form id="supportCreateForm" class="support-form">
+      <label for="supportCategory">Request category</label>
+      <select id="supportCategory" name="category" required>
+        <option value="">Choose a category</option>
+        <option value="booking">Booking</option>
+        <option value="payment">Payment</option>
+        <option value="flight">Flight</option>
+        <option value="passenger">Passenger</option>
+        <option value="account">Account</option>
+        <option value="other">Other</option>
+      </select>
+
+      <label for="supportSubject">Subject</label>
+      <input id="supportSubject" name="subject" type="text" maxlength="150"
+             placeholder="Briefly describe your issue" required>
+
+      <label for="supportDescription">Description</label>
+      <textarea id="supportDescription" name="description" rows="6" maxlength="5000"
+                placeholder="Explain how we can help..." required></textarea>
+
+      <div class="support-optional-fields">
+        <div>
+          <label for="supportBookingId">Booking ID <span>(optional)</span></label>
+          <input id="supportBookingId" name="booking_id" type="number" min="1"
+                 step="1" placeholder="e.g. 104">
+        </div>
+        <div>
+          <label for="supportPassengerId">Passenger ID <span>(optional)</span></label>
+          <input id="supportPassengerId" name="passenger_id" type="number" min="1"
+                 step="1" placeholder="e.g. 25">
+        </div>
+      </div>
+
+      <button class="primary-btn support-submit" id="supportCreateButton" type="submit">
+        <span>Submit Request</span>
+        <span>→</span>
+      </button>
+      <p class="support-form-feedback" id="supportFormFeedback" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <div class="support-history-panel">
+    <div class="support-section-heading">
+      <div>
+        <span class="section-kicker">YOUR REQUESTS</span>
+        <h2>Support history</h2>
+      </div>
+      <button class="support-refresh-btn" id="supportRefresh" type="button">Refresh</button>
+    </div>
+
+    <div class="support-ticket-list" id="supportTicketList">
+      <div class="support-loading">Checking your support requests...</div>
+    </div>
+  </div>
+
+  <section class="support-conversation-panel glass" id="supportConversationPanel" hidden>
+    <div class="support-section-heading">
+      <div>
+        <span class="section-kicker">TICKET CONVERSATION</span>
+        <h2 id="supportConversationTitle">Request details</h2>
+        <p id="supportConversationMeta"></p>
+      </div>
+      <button class="support-refresh-btn" id="supportCloseConversation" type="button">Close</button>
+    </div>
+
+    <div class="support-message-list" id="supportMessageList"></div>
+
+    <form class="support-reply-form" id="supportReplyForm">
+      <label for="supportReplyMessage">Your reply</label>
+      <textarea id="supportReplyMessage" rows="3" maxlength="5000"
+                placeholder="Write a message to our support team..." required></textarea>
+      <div class="support-reply-footer">
+        <p id="supportReplyFeedback" aria-live="polite"></p>
+        <button class="primary-btn" id="supportReplyButton" type="submit">
+          <span>Send Reply</span>
+          <span>→</span>
+        </button>
+      </div>
+    </form>
+  </section>
+</section>
+
+<div class="support-signin-message glass" id="supportSignInMessage" hidden>
+  <span class="section-kicker">CUSTOMER ACCOUNT</span>
+  <h2>Sign in to contact our team</h2>
+  <p>Your support requests and conversations are private to your account.</p>
+  <button class="primary-btn" id="supportOpenSignIn" type="button">
+    <span>Sign In</span>
+    <span>→</span>
+  </button>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='support.js') }}"></script>
+{% endblock %}

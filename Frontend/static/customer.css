@@ -1,0 +1,167 @@
+/* Customer page layout */
+.customer-main {
+  width: min(1240px, calc(100% - 44px));
+  min-height: 65vh;
+  margin: 45px auto 80px;
+}
+
+.customer-topbar {
+  max-width: 1400px;
+  gap: 22px;
+}
+
+.customer-nav {
+  gap: 20px;
+}
+
+.customer-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.customer-nav-right a {
+  color: #bbb;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.customer-nav-right a:hover {
+  color: var(--yellow);
+}
+
+.customer-footer {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 25px 22px 35px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.customer-footer p {
+  margin: 0;
+}
+
+.floating-support {
+  position: fixed;
+  right: 25px;
+  bottom: 25px;
+  z-index: 60;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: #050505;
+  font-size: 24px;
+  font-weight: 800;
+  box-shadow: 0 8px 30px rgba(255,210,26,.25);
+}
+
+@media (max-width: 1050px) {
+  .customer-topbar {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .customer-nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 650px) {
+  .customer-main {
+    width: calc(100% - 30px);
+    margin-top: 30px;
+  }
+
+  .customer-topbar {
+    margin: 8px;
+    padding: 12px;
+  }
+
+  .customer-nav {
+    gap: 12px;
+    overflow-x: auto;
+    justify-content: flex-start;
+    font-size: 12px;
+  }
+
+  .customer-nav-right {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .customer-footer {
+    flex-wrap: wrap;
+    padding: 22px 15px;
+  }
+}
+
+/* Larger icons for the three homepage shortcut modules */
+.customer-shortcut .panel-icon {
+  font-size: 38px;
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+
+
+/* Keep the flight search icons inside their containers */
+.customer-flight-search .swap {
+  box-sizing: border-box;
+  width: 48px;
+  min-width: 48px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  line-height: 1;
+  overflow: hidden;
+}
+
+.customer-flight-search .round-icon {
+  box-sizing: border-box;
+  width: 45px;
+  min-width: 45px;
+  height: 45px;
+  flex: 0 0 45px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  line-height: 1;
+  overflow: hidden;
+}
+/* Final icon sizing for the Flights page */
+.customer-flight-search .swap {
+  font-size: 13px;
+}
+
+.customer-flight-search .round-icon {
+  font-size: 22px;
+  transform: none;
+}
+
+
+
+/* Home link beside the SkyReserve brand */
+.home-nav-link {
+  color: #bbb;
+  font-size: 13px;
+  white-space: nowrap;
+  transition: color .2s;
+}
+
+.home-nav-link:hover {
+  color: var(--yellow);
+}

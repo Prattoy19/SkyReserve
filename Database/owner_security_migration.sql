@@ -1,0 +1,10 @@
+﻿BEGIN;
+
+CREATE TABLE IF NOT EXISTS owner_security (
+    security_id SMALLINT PRIMARY KEY CHECK (security_id = 1),
+    password_hash TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+COMMIT;

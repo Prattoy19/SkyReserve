@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='integration.css') }}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
 </head>
 <body>
   <div class="ambient ambient-one"></div>
@@ -33,6 +34,18 @@
   </header>
 
   <main>
+    <section id="adminWelcomeBanner" class="admin-welcome-banner glass hidden" aria-live="polite">
+      <div class="admin-welcome-copy">
+        <span class="admin-banner-kicker">FLIGHT DECK ACCESS</span>
+        <h2 id="adminWelcomeTitle">Captain of Operations?</h2>
+        <p id="adminWelcomeMessage">Your passengers are booking flights. Who is keeping the airline running?
+          Your administrator dashboard is ready. The spreadsheets will not fly themselves.</p>
+      </div>
+      <a class="admin-banner-link" href="/admin">
+        Open Admin Dashboard <span aria-hidden="true">&rarr;</span>
+      </a>
+    </section>
+
     <section id="home" class="hero">
       <div class="hero-copy">
         <div class="eyebrow"><span></span> SMART AIRLINE RESERVATION</div>
@@ -274,7 +287,7 @@
 
         <div class="admin-lower">
           <div class="glass admin-table-wrap">
-            <div class-table-head><h3>Daily revenue</h3><span>last 30 rows</span></div>
+            <div class="table-head"><h3>Daily revenue</h3><span>last 30 rows</span></div>
             <div class="table-scroll"><table><thead><tr><th>Day</th><th>Transactions</th><th>Collected</th><th>Refunded</th></tr></thead><tbody id="revenueBody"></tbody></table></div>
           </div>
           <div class="glass admin-table-wrap">
@@ -284,6 +297,73 @@
         </div>
       </div>
     </section>
+  <section id="team" class="section team-section" aria-labelledby="teamTitle">
+  <div class="section-title team-section-title">
+    <div>
+      <span class="section-kicker">MEET THE TEAM</span>
+      <h2 id="teamTitle">The People Behind SkyReserve</h2>
+    </div>
+    <p class="team-intro">
+      Four contributors working together to build a smarter airline reservation experience.
+    </p>
+  </div>
+
+  <div class="team-grid">
+
+    <article class="team-card glass">
+      <div class="team-card-top">
+        <div class="team-avatar" aria-hidden="true">RD</div>
+        <span class="team-role-tag">PROJECT LEADER</span>
+      </div>
+      <h3>Ridwan</h3>
+      <p class="team-chinese">天使</p>
+      <p class="team-role">Project Leadership, AI Algorithm & Backend Development</p>
+      <p class="team-description">
+        Led project coordination and contributed to backend development and the SkyReserve AI Smart Discount Engine.
+      </p>
+    </article>
+
+    <article class="team-card glass">
+      <div class="team-card-top">
+        <div class="team-avatar" aria-hidden="true">PT</div>
+        <span class="team-role-tag">UI & FRONTEND</span>
+      </div>
+      <h3>Prattoy</h3>
+      <p class="team-chinese">刘杰</p>
+      <p class="team-role">UI Design & Front-End Development</p>
+      <p class="team-description">
+        Focused on the user interface and front-end development, while contributing extensively to project implementation.
+      </p>
+    </article>
+
+    <article class="team-card glass">
+      <div class="team-card-top">
+        <div class="team-avatar" aria-hidden="true">SB</div>
+        <span class="team-role-tag">DATABASE & BACKEND</span>
+      </div>
+      <h3>Saber</h3>
+      <p class="team-chinese">孙剑</p>
+      <p class="team-role">Database Development & Python–SQL Integration</p>
+      <p class="team-description">
+        Worked on database development and Python–SQL integration, and contributed to backend implementation.
+      </p>
+    </article>
+
+    <article class="team-card glass">
+      <div class="team-card-top">
+        <div class="team-avatar" aria-hidden="true">GL</div>
+        <span class="team-role-tag">DOCUMENTATION</span>
+      </div>
+      <h3>Gilbert</h3>
+      <p class="team-chinese">张吉</p>
+      <p class="team-role">Reports, Documentation, Diagrams & Database Support</p>
+      <p class="team-description">
+        Prepared project reports, diagrams and documents, and also contributed to database-related work.
+      </p>
+    </article>
+
+  </div>
+</section>
   </main>
 
   <footer>
@@ -291,136 +371,7 @@
     <p>Glass UI • Flask API • PostgreSQL reservation system</p>
   </footer>
 
-  <div class="modal-backdrop" id="bookingModal" aria-hidden="true">
-    <div class="modal glass">
-      <button class="modal-close" data-close="bookingModal" type="button">×</button>
-      <div class="modal-header">
-        <div><span class="section-kicker">BOOK YOUR SEAT</span><h2 id="modalFlightTitle">Flight</h2><p id="modalFlightMeta"></p></div>
-        <div class="plane-badge">✈</div>
-      </div>
-
-      <div class="booking-layout">
-        <div>
-          <h3 class="subheading">1. Choose a seat</h3>
-          <div class="seat-legend"><span><i class="seat-dot economy"></i>Economy</span><span><i class="seat-dot business"></i>Business</span><span><i class="seat-dot first"></i>First</span><span><i class="seat-dot selected"></i>Selected</span></div>
-          <div id="seatGrid" class="seat-grid"></div>
-          <p class="seat-note">The grid shows only seats that are still free on this flight. Prices scale with cabin class.</p>
-        </div>
-
-        <div class="booking-side">
-          <div class="fare-card">
-            <span>Selected seat</span><strong id="selectedSeat">—</strong>
-            <div class="fare-row"><span>Fare</span><b id="selectedFare">$0.00</b></div>
-            <button class="secondary-btn full" type="button" id="requestDiscountBtn" style="margin-top:12px">
-              Get AI discount offer
-            </button>
-            <div id="discountOfferPanel" class="discount-offer-panel hidden" aria-live="polite">
-              <strong id="discountOfferTitle">Your AI discount offer</strong>
-              <p id="discountOfferMessage">Request an offer to see your available discount.</p>
-              <div class="fare-row">
-                <span>Original fare</span>
-                <b id="discountOriginalFare">$0.00</b>
-              </div>
-              <div class="fare-row">
-                <span>Discounted fare</span>
-                <b id="discountedFare">$0.00</b>
-              </div>
-              <p id="discountOfferExpiry" class="discount-offer-expiry"></p>
-              <div class="discount-offer-actions">
-                <button class="primary-btn" type="button" id="applyDiscountBtn">Apply offer</button>
-                <button class="secondary-btn" type="button" id="declineDiscountBtn">Decline</button>
-              </div>
-            </div>
-          </div>
-
-          <h3 class="subheading">2. Traveler &amp; contact</h3>
-          <form id="passengerForm" class="compact-form">
-            <label><span style="font-size:11px;color:#888">Traveler profile</span>
-              <select id="travelerSelect"><option value="">— Load or create a traveler —</option></select>
-            </label>
-            <div class="two-col"><input id="firstName" required placeholder="First name"><input id="lastName" required placeholder="Last name"></div>
-            <input id="email" type="email" required placeholder="Email">
-            <input id="phone" placeholder="Phone (optional)">
-            <input id="passport" required placeholder="Passport number">
-            <label class="date-field"><span>Date of birth</span><input id="dob" type="date" required></label>
-            <button class="primary-btn full" type="submit" id="bookButton"><span>Create booking</span><span>→</span></button>
-          </form>
-          <p class="seat-note">Creating a booking uses an existing traveler profile if one is selected, otherwise it registers a new traveler under your account.</p>
-
-          <div id="paymentPanel" class="payment-panel hidden">
-            <h3 class="subheading">3. Payment (simulated)</h3>
-            <div class="payment-total">Amount due <strong id="paymentAmount">$0.00</strong></div>
-            <p class="seat-note">This demo records a simulated payment against the booking. No real money moves.</p>
-            <button class="primary-btn full" id="payButton" type="button"><span>Complete payment ✓</span><span></span></button>
-            <div id="bookingSuccess" class="success-box"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="authModal" aria-hidden="true">
-    <div class="modal glass mini-modal">
-      <button class="modal-close" data-close="authModal" type="button">×</button>
-      <div class="modal-header">
-        <div><span class="section-kicker">ACCOUNT</span><h2 id="authTitle">Welcome</h2><p>Sign in to book and manage trips</p></div>
-        <div class="plane-badge">✈</div>
-      </div>
-      <div style="padding-top:20px">
-        <div class="auth-tabs" id="authTabs">
-          <button type="button" data-pane="login" class="active">Sign in</button>
-          <button type="button" data-pane="register">Register</button>
-          <button type="button" data-pane="verify">Verify email</button>
-          <button type="button" data-pane="forgot">Reset password</button>
-        </div>
-
-        <div class="auth-pane active" id="pane-login">
-          <form id="loginForm" class="compact-form">
-            <input id="loginIdentifier" placeholder="Username or email" required>
-            <input id="loginPassword" type="password" placeholder="Password" required>
-            <button class="primary-btn full" type="submit"><span>Sign in</span><span>→</span></button>
-          </form>
-          <p class="auth-note">Access tokens expire after 15 minutes; the session renews automatically via the secure refresh cookie.</p>
-        </div>
-
-        <div class="auth-pane" id="pane-register">
-          <form id="registerForm" class="compact-form">
-            <input id="regUsername" placeholder="Username (3-32 chars)" required minlength="3" maxlength="32">
-            <input id="regEmail" type="email" placeholder="Email" required>
-            <input id="regPassword" type="password" placeholder="Password (12-128 chars)" required minlength="12" maxlength="128">
-            <button class="primary-btn full" type="submit"><span>Create account</span><span>→</span></button>
-          </form>
-          <p class="auth-note">A 6-digit verification code is printed to the API server terminal (MAIL_MODE=console). Switch to the Verify tab and enter it.</p>
-        </div>
-
-        <div class="auth-pane" id="pane-verify">
-          <form id="verifyForm" class="compact-form">
-            <input id="verifyEmail" type="email" placeholder="Email used at registration" required>
-            <div class="two-col">
-              <input id="verifyCode" inputmode="numeric" maxlength="6" placeholder="6-digit code" required>
-              <button class="ghost-btn" id="resendCode" type="button">Resend code</button>
-            </div>
-            <button class="primary-btn full" type="submit"><span>Verify email</span><span>→</span></button>
-          </form>
-        </div>
-
-        <div class="auth-pane" id="pane-forgot">
-          <form id="forgotForm" class="compact-form">
-            <input id="resetEmail" type="email" placeholder="Email" required>
-            <button class="primary-btn full" type="submit"><span>Send reset token</span><span>→</span></button>
-          </form>
-          <form id="resetConfirmForm" class="compact-form" style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
-            <p class="auth-note" style="margin:0 0 8px">Already have a token? Enter it with a new password (12+ chars):</p>
-            <input id="resetToken" placeholder="One-time reset token" required>
-            <input id="resetNewPassword" type="password" placeholder="New password (12-128 chars)" required minlength="12" maxlength="128">
-            <button class="primary-btn full" type="submit"><span>Change password</span><span>→</span></button>
-          </form>
-          <p class="auth-note">The reset token is printed to the API server terminal in console email mode.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-
+  {% include '_shared_modals.html' %}
   <div class="modal-backdrop" id="manifestModal" aria-hidden="true">
     <div class="modal glass">
       <button class="modal-close" data-close="manifestModal" type="button">×</button>
@@ -434,7 +385,6 @@
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>

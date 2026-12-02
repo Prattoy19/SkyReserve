@@ -47,3 +47,40 @@ node_modules/
 
 # Local IDE project settings
 .idea/
+
+# Local database backups and exports (never publish)
+*.dump
+*.backup
+*.bak
+*.db
+*.sqlite
+*.sqlite3
+*.sql.gz
+
+# Local customer uploads and generated files
+uploads/
+user_uploads/
+customer_uploads/
+instance/
+reports/
+exports/
+
+# Local runtime and diagnostic files
+*.log.*
+*.trace
+
+# Local launch scripts and tunnel notes - keep out of GitHub
+/Backend/opening.txt
+/Backend/opening2.txt
+/Backend/opening3Chinauncom.ps1
+/Backend/opening3Chinauncom.txt
+/Backend/opening4JITEDU.ps1
+/Backend/opening4JITEDU.txt
+
+# Temporary checks and recovery copies
+/Backend/_admin_welcome_syntax_check.html
+/Backend/_admin_welcome_syntax_check.js
+/Backend/airline_api/app_repaired_candidate.py
+
+# Local reference notes
+/Backend/user_directory_routes.txt

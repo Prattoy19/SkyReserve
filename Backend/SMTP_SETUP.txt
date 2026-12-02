@@ -1,0 +1,187 @@
+SKYRESERVE - OPTIONAL GMAIL SMTP EMAIL SETUP
+=============================================
+
+PURPOSE
+-------
+SkyReserve supports two email modes:
+
+OPTION 1 - CONSOLE MODE (DEFAULT)
+---------------------------------
+No Gmail account or internet email service is required.
+
+When a user registers or requests a password reset:
+- SkyReserve generates the verification code or reset token.
+- The code/token appears in the API server terminal.
+- The user enters that code/token in SkyReserve.
+
+This mode is recommended for local testing and costs nothing.
+
+OPTION 2 - GMAIL SMTP MODE (REAL EMAIL DELIVERY)
+-------------------------------------------------
+You can configure SkyReserve to send real verification and
+password-reset emails to users.
+
+You need:
+- A Google account with Gmail.
+- 2-Step Verification enabled.
+- A Google App Password.
+
+You do NOT use your normal Google account password.
+
+STEP 1 - CREATE A GOOGLE ACCOUNT
+--------------------------------
+If you do not already have a Gmail account:
+
+1. Visit:
+   https://accounts.google.com/signup
+
+2. Follow Google's instructions to create an account.
+3. Choose a Gmail address and secure your account.
+4. Sign in to the account.
+
+If you already have Gmail, you can use that account instead.
+
+STEP 2 - ENABLE 2-STEP VERIFICATION
+-----------------------------------
+1. Visit:
+   https://myaccount.google.com/security
+
+2. Sign in to the Google account you want SkyReserve to use.
+3. Find "2-Step Verification".
+4. Open it and follow Google's instructions.
+5. Complete the verification process.
+
+Google requires 2-Step Verification before an eligible account
+can create an App Password.
+
+STEP 3 - CREATE A GOOGLE APP PASSWORD
+-------------------------------------
+1. Visit:
+   https://myaccount.google.com/apppasswords
+
+2. Sign in again if Google asks.
+3. Give the App Password a recognizable name, such as:
+   SkyReserve SMTP
+
+4. Create the App Password.
+5. Google will display a 16-character password.
+6. Copy it and keep it private.
+
+IMPORTANT:
+- Do not use your normal Gmail password.
+- Do not share your App Password with other people.
+- Do not put your App Password in this guide or in GitHub.
+- If you lose it, create a new App Password.
+
+If the App Password option is unavailable, your account type
+or security settings may not support it. Some school/work
+accounts and accounts using certain advanced security
+configurations restrict this feature.
+
+STEP 4 - EDIT THE SKYRESERVE ENVIRONMENT FILE
+----------------------------------------------
+Open:
+
+Backend\.env
+
+IMPORTANT:
+Edit Backend\.env, NOT Backend\.env.example.
+
+Find the following settings and change them:
+
+MAIL_MODE=smtp
+MAIL_FROM=your-gmail-address@gmail.com
+
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USERNAME=your-gmail-address@gmail.com
+SMTP_PASSWORD=your-16-character-app-password
+SMTP_STARTTLS=true
+
+Replace the example email address with your own Gmail address.
+
+Replace the example password with the App Password generated
+in Step 3. Enter the 16 characters without spaces.
+
+Example only (NOT a real account):
+
+MAIL_MODE=smtp
+MAIL_FROM=skyreserve.example@gmail.com
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USERNAME=skyreserve.example@gmail.com
+SMTP_PASSWORD=abcdefghijklmnop
+SMTP_STARTTLS=true
+
+Do not copy the example password above.
+
+Keep all other existing environment settings unchanged.
+
+STEP 5 - RESTART SKYRESERVE
+---------------------------
+1. Stop the running SkyReserve server using Ctrl+C.
+2. Start it again using:
+
+   .\start_waitress.bat
+
+3. Open SkyReserve in your browser:
+
+   http://127.0.0.1:5000/
+
+STEP 6 - TEST EMAIL DELIVERY
+----------------------------
+1. Register a test account using an email address you can access.
+2. Check that email inbox.
+3. Look in the Spam/Junk folder if the message does not arrive.
+4. Enter the verification code received by email.
+5. Test the password-reset process if required.
+
+If SMTP authentication fails, check:
+- MAIL_MODE is set to smtp.
+- SMTP_USERNAME is your full Gmail address.
+- SMTP_PASSWORD is your Google App Password, not your normal
+  Google password.
+- SMTP_HOST is smtp.gmail.com.
+- SMTP_PORT is 587.
+- SMTP_STARTTLS is true.
+- Your App Password has not been revoked.
+
+SECURITY WARNINGS
+-----------------
+1. Never upload Backend\.env to GitHub.
+2. Never share your Gmail password or App Password.
+3. Never put real credentials in SMTP_SETUP.txt.
+4. Keep Backend\.env.example filled with placeholders only.
+5. Use a separate email account for project testing if possible.
+6. Revoke an App Password from Google Account security settings
+   when you no longer need it.
+
+IMPORTANT PROJECT NOTES
+-----------------------
+- Console mode is the default for local testing.
+- Gmail SMTP is optional.
+- Each tester can configure their own email account.
+- The project does not require the project leader's personal
+  Gmail account.
+- SMTP configuration does not make the application
+  production-ready by itself.
+
+OFFICIAL GOOGLE REFERENCES
+--------------------------
+Create a Google account:
+https://accounts.google.com/signup
+
+Google Account security:
+https://myaccount.google.com/security
+
+Create Google App Password:
+https://myaccount.google.com/apppasswords
+
+Google App Password help:
+https://support.google.com/mail/answer/185833
+
+Gmail SMTP server documentation:
+https://developers.google.com/workspace/gmail/imap/imap-smtp
+
+END OF GUIDE
+============

@@ -19,4 +19,28 @@ def register_frontend(app):
 
     @app.get("/")
     def index():
-        return render_template("index.html")
+        return render_template("home.html")
+
+    @app.get("/customer/flights")
+    def customer_flights():
+        return render_template("flights.html")
+
+    @app.get("/customer/bookings")
+    def customer_bookings():
+        return render_template("bookings.html")
+
+    @app.get("/customer/manage-booking")
+    def customer_manage_booking():
+        return render_template("manage_booking.html")
+
+    @app.get("/customer/profile")
+    def customer_profile():
+        return render_template("profile.html")
+
+    @app.get("/customer/support")
+    def customer_support():
+        return render_template("support.html")
+
+    @app.get("/admin")
+    def admin_dashboard():
+        return render_template("admin.html")

@@ -1,0 +1,204 @@
+{% extends "customer_base.html" %}
+
+{% block title %}SkyReserve — Book Your Flight{% endblock %}
+
+{% block content %}
+
+<section id="adminWelcomeBanner" class="admin-welcome-banner glass hidden" aria-live="polite">
+  <div class="admin-welcome-copy">
+    <span class="admin-banner-kicker">FLIGHT DECK ACCESS</span>
+    <h2 id="adminWelcomeTitle">Captain of Operations?</h2>
+    <p id="adminWelcomeMessage">Your administrator dashboard is ready.</p>
+  </div>
+  <a class="admin-banner-link" href="/admin">
+    Open Admin Dashboard <span aria-hidden="true">&rarr;</span>
+  </a>
+</section>
+<section id="home" class="hero customer-hero">
+  <div class="hero-copy">
+    <div class="eyebrow"><span></span> SMART AIRLINE RESERVATION</div>
+    <h1>Fly <em>further.</em><br>Book <strong>smarter.</strong></h1>
+    <p>Discover available flights, choose your seat, and manage your journey with SkyReserve.</p>
+
+    <div class="hero-stats">
+      <div><strong>3</strong><span>Seed routes</span></div>
+      <div><strong>3</strong><span>Cabin classes</span></div>
+      <div><strong>24/7</strong><span>Digital booking</span></div>
+    </div>
+  </div>
+
+  <div class="search-card glass" id="search">
+    <div class="card-heading">
+      <div>
+        <span class="section-kicker">SEARCH FLIGHTS</span>
+        <h2>Where are you flying?</h2>
+      </div>
+      <div class="round-icon">✈</div>
+    </div>
+
+    <form id="searchForm">
+      <div class="field-grid">
+        <label>
+          <span>From</span>
+          <select id="fromAirport" required>
+            <option value="">Departure airport</option>
+            <option value="KHI">KHI — Karachi</option>
+            <option value="JFK">JFK — New York</option>
+            <option value="DXB">DXB — Dubai</option>
+            <option value="LHR">LHR — London</option>
+            <option value="HKG">HKG — Hong Kong</option>
+            <option value="SIN">SIN — Singapore</option>
+          </select>
+        </label>
+
+        <button type="button" class="swap" id="swapAirports" title="Swap airports">⇄</button>
+
+        <label>
+          <span>To</span>
+          <select id="toAirport" required>
+            <option value="">Arrival airport</option>
+            <option value="KHI">KHI — Karachi</option>
+            <option value="JFK">JFK — New York</option>
+            <option value="DXB">DXB — Dubai</option>
+            <option value="LHR">LHR — London</option>
+            <option value="HKG">HKG — Hong Kong</option>
+            <option value="SIN">SIN — Singapore</option>
+          </select>
+        </label>
+
+        <label>
+          <span>Departure date <small>(optional)</small></span>
+          <input type="date" id="flightDate">
+        </label>
+      </div>
+
+      <button class="primary-btn full" type="submit">
+        <span>Search flights</span><span>→</span>
+      </button>
+    </form>
+
+    <p class="hint">Available routes and schedules are provided by the SkyReserve database.</p>
+  </div>
+</section>
+
+<section class="section customer-shortcuts" aria-label="Quick actions">
+  <div class="section-title">
+    <div>
+      <span class="section-kicker">QUICK ACCESS</span>
+      <h2>Plan and manage your journey</h2>
+    </div>
+  </div>
+
+  <div class="manage-grid">
+    <a class="glass panel customer-shortcut" href="/customer/flights">
+      <div class="panel-icon">✈</div>
+      <h3>Search Flights</h3>
+      <p>Explore scheduled flights and find a route for your next journey.</p>
+      <span class="shortcut-link">Explore flights →</span>
+    </a>
+
+    <a class="glass panel customer-shortcut" href="/customer/bookings">
+      <div class="panel-icon">▤</div>
+      <h3>My Bookings</h3>
+      <p>View your reservations, tickets, and booking history.</p>
+      <span class="shortcut-link">View bookings →</span>
+    </a>
+
+    <a class="glass panel customer-shortcut" href="/customer/manage-booking">
+      <div class="panel-icon">⚙</div>
+      <h3>Manage Booking</h3>
+      <p>Look up an existing reservation and manage your booking.</p>
+      <span class="shortcut-link">Manage journey →</span>
+    </a>
+  </div>
+</section>
+
+<section class="section" id="resultsSection">
+  <div class="section-title">
+    <div>
+      <span class="section-kicker">LIVE RESULTS</span>
+      <h2>Available flights</h2>
+    </div>
+    <span id="resultCount" class="result-pill">0 flights</span>
+  </div>
+
+  <div id="flightResults" class="flight-list empty-state">
+    <div class="empty-icon">✈</div>
+    <h3>Search for a route</h3>
+    <p>Your scheduled flights will appear here.</p>
+  </div>
+</section>
+
+<section class="section workflow-section">
+  <div class="section-title">
+    <div>
+      <span class="section-kicker">RESERVATION FLOW</span>
+      <h2>Simple from takeoff to payment</h2>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step glass"><b>01</b><span>Search</span><p>Find a scheduled route and date.</p></div>
+    <div class="step glass"><b>02</b><span>Seat</span><p>Choose an available seat and cabin class.</p></div>
+    <div class="step glass"><b>03</b><span>Passenger</span><p>Provide the passenger information.</p></div>
+    <div class="step glass"><b>04</b><span>Pay</span><p>Complete the payment for your booking.</p></div>
+  </div>
+</section>
+
+<section id="team" class="section team-section" aria-labelledby="teamTitle">
+  <div class="section-title team-section-title">
+    <div>
+      <span class="section-kicker">ABOUT US · MEET THE TEAM</span>
+      <h2 id="teamTitle">The People Behind SkyReserve</h2>
+    </div>
+    <p class="team-intro">Four contributors working together to build a smarter airline reservation experience.</p>
+  </div>
+
+  <div class="team-grid">
+    <article class="team-card glass">
+      <div class="team-card-top">
+        <div class="team-avatar" aria-hidden="true">RD</div>
+        <span class="team-role-tag">PROJECT LEADER</span>
+      </div>
+      <h3>Ridwan</h3>
+      <p class="team-chinese">天使</p>
+      <p class="team-role">Project Leadership, AI Algorithm &amp; Backend Development</p>
+      <p class="team-description">Led project coordination and contributed to backend development and the SkyReserve AI Smart Discount Engine.</p>
+    </article>
+
+    <article class="team-card glass">
+      <div class="team-card-top">
+        <div class="team-avatar" aria-hidden="true">PT</div>
+        <span class="team-role-tag">UI &amp; FRONTEND</span>
+      </div>
+      <h3>Prattoy</h3>
+      <p class="team-chinese">刘杰</p>
+      <p class="team-role">UI Design &amp; Front-End Development</p>
+      <p class="team-description">Focused on the user interface and front-end development, while contributing extensively to project implementation.</p>
+    </article>
+
+    <article class="team-card glass">
+      <div class="team-card-top">
+        <div class="team-avatar" aria-hidden="true">SB</div>
+        <span class="team-role-tag">DATABASE &amp; BACKEND</span>
+      </div>
+      <h3>Saber</h3>
+      <p class="team-chinese">孙剑</p>
+      <p class="team-role">Database Development &amp; Python–SQL Integration</p>
+      <p class="team-description">Worked on database development and Python–SQL integration, and contributed to backend implementation.</p>
+    </article>
+
+    <article class="team-card glass">
+      <div class="team-card-top">
+        <div class="team-avatar" aria-hidden="true">GL</div>
+        <span class="team-role-tag">DOCUMENTATION</span>
+      </div>
+      <h3>Gilbert</h3>
+      <p class="team-chinese">张吉</p>
+      <p class="team-role">Reports, Documentation, Diagrams &amp; Database Support</p>
+      <p class="team-description">Prepared project reports, diagrams and documents, and also contributed to database-related work.</p>
+    </article>
+  </div>
+</section>
+
+{% endblock %}

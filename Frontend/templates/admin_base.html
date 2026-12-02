@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101827">
+
+    <title>{% block page_title %}SkyReserve Administration{% endblock %}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='integration.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+    {% block page_styles %}{% endblock %}
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+</head>
+
+<body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+    <header class="topbar glass admin-topbar">
+        <a class="brand" href="/admin" aria-label="SkyReserve administrator dashboard">
+            <span class="brand-mark">✈</span>
+            <span>SKY<span>RESERVE</span></span>
+        </a>
+
+        <nav class="admin-nav" aria-label="Administrator navigation">
+            <a href="#adminOperations">Operations</a>
+            <a href="#adminAI">AI Discount</a>
+            <a href="#adminSupport">Support</a>
+            <a href="#adminMessages">Messages</a>
+        </nav>
+
+        <div class="admin-nav-right">
+            <a href="/" class="admin-home-link">Customer Website</a>
+            <div class="auth-area" id="authArea">
+                <button class="nav-cta" id="openAuth" type="button">Sign in</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="admin-main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="admin-footer">
+        <div class="brand">
+            <span class="brand-mark">✈</span>
+            <span>SKY<span>RESERVE</span></span>
+        </div>
+        <p>Administrator Management Portal</p>
+        <a href="/">Return to customer website</a>
+    </footer>
+
+    {% include '_shared_modals.html' %}
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+    {% block page_scripts %}{% endblock %}
+</body>
+</html>

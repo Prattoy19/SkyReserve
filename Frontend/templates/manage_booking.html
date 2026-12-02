@@ -1,0 +1,129 @@
+﻿{% extends "customer_base.html" %}
+
+{% block title %}Manage Booking - SkyReserve{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='manage_booking.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="section customer-page-heading manage-heading">
+  <span class="section-kicker">YOUR RESERVATION</span>
+  <h1>Manage Booking</h1>
+  <p>Find your reservation, review your travel information, check payment details, and manage your trip.</p>
+</section>
+
+<main class="manage-booking-page">
+
+  <section class="manage-search-panel glass" aria-labelledby="manageSearchTitle">
+    <div class="manage-search-copy">
+      <span class="section-kicker">BOOKING LOOKUP</span>
+      <h2 id="manageSearchTitle">Find your reservation</h2>
+      <p>Enter the booking reference shown in your confirmation.</p>
+    </div>
+
+    <form id="manageBookingSearch" class="manage-search-form">
+      <label for="bookingReference">Booking reference</label>
+      <div class="manage-search-controls">
+        <input
+          id="bookingReference"
+          name="bookingReference"
+          type="text"
+          placeholder="e.g. SR-ABC123"
+          autocomplete="off"
+          maxlength="40"
+          required
+        >
+        <button class="primary-btn" id="findBookingButton" type="submit">
+          <span>Find Booking</span><span>→</span>
+        </button>
+      </div>
+      <p class="manage-search-hint">Your reservation is visible only to the account that created it.</p>
+    </form>
+  </section>
+
+  <div id="manageBookingMessage" class="manage-message glass" role="status" aria-live="polite">
+    <span class="section-kicker">READY WHEN YOU ARE</span>
+    <h3>Let's find your booking</h3>
+    <p>Enter your booking reference above to view your reservation details.</p>
+  </div>
+
+  <section id="manageBookingResult" class="manage-result" hidden aria-live="polite">
+
+    <div class="manage-result-heading">
+      <div>
+        <span class="section-kicker">RESERVATION OVERVIEW</span>
+        <h2>Your booking</h2>
+        <p id="manageBookingReference"></p>
+      </div>
+      <span id="manageBookingStatus" class="manage-status">—</span>
+    </div>
+
+    <div class="manage-overview-grid">
+      <article class="manage-info-card glass">
+        <span class="manage-info-label">Booking date</span>
+        <strong id="manageBookingDate">—</strong>
+      </article>
+      <article class="manage-info-card glass">
+        <span class="manage-info-label">Total amount</span>
+        <strong id="manageBookingTotal">—</strong>
+      </article>
+      <article class="manage-info-card glass">
+        <span class="manage-info-label">Passengers / Tickets</span>
+        <strong id="manageBookingPassengers">—</strong>
+      </article>
+    </div>
+
+    <section class="manage-detail-section glass">
+      <div class="manage-section-heading">
+        <span class="section-kicker">TRAVEL INFORMATION</span>
+        <h3>Flight and passenger details</h3>
+      </div>
+      <div id="manageTickets" class="manage-ticket-list"></div>
+    </section>
+
+    <section class="manage-detail-section glass">
+      <div class="manage-section-heading">
+        <span class="section-kicker">PAYMENT INFORMATION</span>
+        <h3>Payment details</h3>
+      </div>
+      <div id="managePayment" class="manage-payment-content"></div>
+    </section>
+
+    <section class="manage-actions-panel glass">
+      <div>
+        <span class="section-kicker">BOOKING ACTIONS</span>
+        <h3>Need to change your plans?</h3>
+        <p id="manageActionDescription">Available actions depend on your reservation status.</p>
+      </div>
+      <div class="manage-action-buttons">
+        <button type="button" class="danger-btn" id="cancelManagedBooking" disabled>
+          Cancel Booking
+        </button>
+        <a class="secondary-btn" href="/customer/bookings">My Bookings</a>
+        <a class="secondary-btn" href="/customer/flights">Find Flights</a>
+      </div>
+    </section>
+
+  </section>
+
+</main>
+
+<div class="manage-confirm-backdrop" id="cancelBookingModal" aria-hidden="true">
+  <section class="manage-confirm-modal glass" role="dialog" aria-modal="true" aria-labelledby="cancelBookingTitle">
+    <span class="section-kicker">PLEASE CONFIRM</span>
+    <h2 id="cancelBookingTitle">Cancel this booking?</h2>
+    <p>This will cancel the reservation and its tickets. Any completed demo payment will be marked as refunded in the demo payment ledger. No real-money refund is processed.</p>
+    <div class="manage-confirm-actions">
+      <button type="button" class="secondary-btn" id="keepBookingButton">Keep Booking</button>
+      <button type="button" class="danger-btn" id="confirmCancelBooking">Yes, Cancel Booking</button>
+    </div>
+  </section>
+</div>
+
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='manage_booking.js') }}"></script>
+{% endblock %}

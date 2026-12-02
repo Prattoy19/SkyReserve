@@ -1,0 +1,81 @@
+{% extends "customer_base.html" %}
+
+{% block title %}Search Flights - SkyReserve{% endblock %}
+
+{% block content %}
+
+<section class="section customer-page-heading">
+  <span class="section-kicker">FLIGHT SEARCH</span>
+  <h1>Find your next destination.</h1>
+  <p>Explore scheduled flights, compare fares, and choose your preferred seat.</p>
+</section>
+
+<section class="search-card glass customer-flight-search" id="search">
+  <div class="card-heading">
+    <div>
+      <span class="section-kicker">SEARCH AVAILABLE FLIGHTS</span>
+      <h2>Where would you like to go?</h2>
+    </div>
+  </div>
+
+  <form id="searchForm">
+    <div class="field-grid">
+      <label>
+        <span>From</span>
+        <select id="fromAirport" required>
+          <option value="">Departure airport</option>
+          <option value="KHI">KHI - Karachi</option>
+          <option value="JFK">JFK - New York</option>
+          <option value="DXB">DXB - Dubai</option>
+          <option value="LHR">LHR - London</option>
+          <option value="HKG">HKG - Hong Kong</option>
+          <option value="SIN">SIN - Singapore</option>
+        </select>
+      </label>
+
+      <button type="button" class="swap" id="swapAirports" title="Swap airports">&#8644;</button>
+
+      <label>
+        <span>To</span>
+        <select id="toAirport" required>
+          <option value="">Arrival airport</option>
+          <option value="KHI">KHI - Karachi</option>
+          <option value="JFK">JFK - New York</option>
+          <option value="DXB">DXB - Dubai</option>
+          <option value="LHR">LHR - London</option>
+          <option value="HKG">HKG - Hong Kong</option>
+          <option value="SIN">SIN - Singapore</option>
+        </select>
+      </label>
+
+      <label>
+        <span>Departure date <small>(optional)</small></span>
+        <input type="date" id="flightDate">
+      </label>
+    </div>
+
+    <button class="primary-btn full" type="submit">
+      <span>Search flights</span><span>></span>
+    </button>
+  </form>
+
+  <p class="hint">Flight schedules and seat availability are retrieved from the SkyReserve database.</p>
+</section>
+
+<section class="section" id="resultsSection">
+  <div class="section-title">
+    <div>
+      <span class="section-kicker">SEARCH RESULTS</span>
+      <h2>Available flights</h2>
+    </div>
+    <span id="resultCount" class="result-pill">0 flights</span>
+  </div>
+
+  <div id="flightResults" class="flight-list empty-state">
+    <div class="empty-icon">FLIGHTS</div>
+    <h3>Ready for takeoff?</h3>
+    <p>Select your departure and destination to find available flights.</p>
+  </div>
+</section>
+
+{% endblock %}

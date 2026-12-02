@@ -1,0 +1,312 @@
+﻿{% extends "admin_base.html" %}
+
+{% block page_title %}Administrator Dashboard | SkyReserve{% endblock %}
+
+{% block content %}
+<section class="admin-page">
+
+    <div class="admin-page-heading">
+        <span class="section-kicker">SKYRESERVE ADMINISTRATION</span>
+        <h1>Administrator Dashboard</h1>
+        <p>Manage airline operations, customer support, AI pricing and administrator communications.</p>
+    </div>
+
+    <div id="adminGate" class="glass panel">
+        <div class="gate-notice">
+            <h2>Administrator Sign In Required</h2>
+            <p>Please sign in using an authorized administrator account to access this dashboard.</p>
+
+        </div>
+    </div>
+
+    <div id="adminContent" class="hidden">
+
+        <nav class="admin-section-nav" aria-label="Administrator sections">
+            <a href="#adminNotifications">Notifications
+                <span id="adminNotificationNavCount" class="admin-notification-count hidden">0</span>
+            </a>
+            <a href="#adminOperations">Operations</a>
+            <a href="#adminAI">AI Discount</a>
+            <a href="#adminSupport">Customer Support</a>
+            <a href="#adminMessages">Admin Messages</a>
+            <a href="#adminUsers">User Directory</a>
+        </nav>
+
+<section id="adminNotifications" class="admin-notifications-section">
+    <div class="admin-notifications-heading">
+        <div>
+            <h2>Notification Center</h2>
+            <p>Stay updated on customer support activity and private administrator messages.</p>
+        </div>
+        <button id="refreshAdminNotifications" class="secondary-btn" type="button">
+            Refresh notifications
+        </button>
+    </div>
+    <div id="adminNotificationsContent"></div>
+</section>
+
+<div id="adminAI" class="glass panel ai-discount-panel">
+        <div class="ai-dashboard-heading">
+          <span class="section-kicker">AI PRICING LAB</span>
+          <h3>AI Discount Dashboard</h3>
+          <p>Estimate how different discounts may affect booking probability and expected revenue.</p>
+        </div>
+
+        <form id="aiDiscountForm">
+          <div class="ai-discount-form-grid">
+            <label>
+              <span>Previous bookings</span>
+              <input id="aiPreviousBookings" type="number" min="0" max="10000" step="1" required>
+            </label>
+            <label>
+              <span>Searches in last 30 days</span>
+              <input id="aiSearchesLast30Days" type="number" min="0" max="100000" step="1" required>
+            </label>
+            <label>
+              <span>Days before departure</span>
+              <input id="aiDaysBeforeDeparture" type="number" min="0" max="3650" step="1" required>
+            </label>
+            <label>
+              <span>Base fare ($)</span>
+              <input id="aiBaseFare" type="number" min="0.01" max="1000000" step="0.01" required>
+            </label>
+            <label>
+              <span>Route popularity (0 to 1)</span>
+              <input id="aiRoutePopularity" type="number" min="0" max="1" step="0.01" required>
+            </label>
+            <label>
+              <span>Previous offer acceptance rate (0 to 1)</span>
+              <input id="aiOfferAcceptanceRate" type="number" min="0" max="1" step="0.01" required>
+            </label>
+          </div>
+
+          <p class="hint">For rates, enter a decimal between 0 and 1. For example, 0.8 means 80%.</p>
+          <button id="aiDiscountSubmit" class="primary-btn" type="submit">Get AI recommendation</button>
+        </form>
+
+        <div id="aiDiscountMessage" class="hidden" role="status" aria-live="polite"></div>
+
+        <div id="aiDiscountResults" class="hidden ai-discount-results" aria-live="polite">
+          <h3>Recommended offer</h3>
+          <div class="admin-grid ai-recommendation-metrics">
+            <div class="glass metric">
+              <span>Recommended discount</span>
+              <strong id="aiRecommendedDiscount">—</strong>
+            </div>
+            <div class="glass metric">
+              <span>Recommended ticket price</span>
+              <strong id="aiRecommendedPrice">—</strong>
+            </div>
+            <div class="glass metric">
+              <span>Predicted booking probability</span>
+              <strong id="aiBookingProbability">—</strong>
+            </div>
+            <div class="glass metric">
+              <span>Expected revenue</span>
+              <strong id="aiExpectedRevenue">—</strong>
+            </div>
+          </div>
+
+          <div class="glass admin-table-wrap">
+            <div class="table-head">
+              <h3>Compare discount options</h3>
+              <span>Model estimates</span>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Discount</th>
+                    <th>Ticket price</th>
+                    <th>Booking probability</th>
+                    <th>Expected revenue</th>
+                  </tr>
+                </thead>
+                <tbody id="aiDiscountOptionsBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <p class="hint">Educational model estimates only. Expected revenue is not profit or a guarantee of actual bookings.</p>
+        </div>
+      </div>
+
+        <div id="adminOperations" class="admin-anchor"></div>
+        <div class="admin-grid admin-metrics-grid">
+          <div class="glass metric"><span>Flights tracked</span><strong id="metricFlights">—</strong><small>occupancy view</small></div>
+          <div class="glass metric"><span>Total seats sold</span><strong id="metricSold">—</strong><small>active tickets</small></div>
+          <div class="glass metric"><span>Available seats</span><strong id="metricAvailable">—</strong><small>current inventory</small></div>
+          <div class="glass metric"><span>Revenue</span><strong id="metricRevenue">—</strong><small>flight occupancy view</small></div>
+        </div>
+
+        <div class="glass admin-table-wrap" style="margin-bottom:16px">
+          <div class="table-head"><h3>Schedule a new flight</h3><span>POST /api/admin/flights</span></div>
+          <div style="padding:18px 20px">
+            <form id="scheduleForm" class="schedule-form">
+              <label><span>Flight number</span><input id="newFlightNumber" placeholder="PK901" required></label>
+              <label><span>Airplane</span><select id="newAirplaneId" required></select></label>
+              <label><span>Departure airport</span><select id="newDepAirport" required></select></label>
+              <label><span>Arrival airport</span><select id="newArrAirport" required></select></label>
+              <label class="full-row"><span>Scheduled departure (with timezone)</span><input id="newDepTime" type="datetime-local" step="1" required></label>
+              <label class="full-row"><span>Scheduled arrival (with timezone)</span><input id="newArrTime" type="datetime-local" step="1" required></label>
+              <label><span>Base price (USD)</span><input id="newBasePrice" type="number" min="0.01" step="0.01" required placeholder="850.00"></label>
+              <label><span>&nbsp;</span><button class="primary-btn" type="submit"><span>Create flight</span><span>→</span></button></label>
+            </form>
+            <div id="scheduleResult" class="mini-results"></div>
+          </div>
+        </div>
+
+        <div class="glass admin-table-wrap">
+          <div class="table-head flight-occupancy-head">
+            <h3>Flight occupancy</h3>
+            <div class="flight-search">
+              <input type="search" id="occupancySearch" placeholder="Search flight, origin or destination..." autocomplete="off" aria-label="Search flights">
+              <button type="button" id="clearOccupancySearch" aria-label="Clear flight search" title="Clear search">×</button>
+            </div>
+            <span>v_flight_occupancy</span>
+          </div>
+          <div class="table-scroll"><table><thead><tr><th>Flight</th><th>Route</th><th>Departure</th><th>Sold</th><th>Available</th><th>Occupancy</th><th>Revenue</th><th>Status</th><th></th></tr></thead><tbody id="occupancyBody"></tbody></table></div>
+        </div>
+
+        <div class="admin-lower">
+          <div class="glass admin-table-wrap">
+            <div class="table-head revenue-head">
+  <h3>Daily revenue</h3>
+  <div class="revenue-date-filter">
+    <input type="date" id="revenueDateSearch" aria-label="Filter daily revenue by date">
+    <button type="button" id="clearRevenueDate" title="Clear date filter" aria-label="Clear date filter">&times;</button>
+  </div>
+  <span>last 30 rows</span>
+</div>
+            <div class="table-scroll"><table><thead><tr><th>Day</th><th>Transactions</th><th>Collected</th><th>Refunded</th></tr></thead><tbody id="revenueBody"></tbody></table></div>
+          </div>
+          <div class="glass admin-table-wrap">
+            <div class="table-head audit-log-head">
+              <h3>Audit log</h3>
+              <div class="audit-date-filter">
+                <input type="date" id="auditDateSearch" aria-label="Filter audit log by date">
+                <button type="button" id="clearAuditDate" title="Clear date filter" aria-label="Clear date filter">×</button>
+              </div>
+              <span>latest 50</span>
+            </div>
+            <div class="table-scroll"><table><thead><tr><th>Table</th><th>Operation</th><th>Record</th><th>Changed</th></tr></thead><tbody id="auditBody"></tbody></table></div>
+          </div>
+        </div>
+
+        <section id="adminSupport">
+            <h2>Customer Support Management</h2>
+            <p>Review passenger requests, respond to customers and update request statuses.</p>
+            <div id="adminSupportContent"></div>
+        </section>
+
+        <section id="adminMessages">
+            <h2>Private Administrator Messages</h2>
+            <p>Communicate privately with other administrators through group and one-to-one conversations.</p>
+            <div id="adminMessagesContent"></div>
+        </section>
+
+        <section id="adminUsers" class="admin-users-section">
+            <div class="admin-users-heading">
+                <div>
+                    <span class="section-kicker">ACCOUNT MANAGEMENT</span>
+                    <h2>User Directory</h2>
+                    <p>Search customer accounts, manage access and review administrator IDs.</p>
+                </div>
+                <button type="button" id="refreshUserDirectory" class="secondary-btn">
+                    Refresh directory
+                </button>
+            </div>
+
+            <div class="glass panel user-directory-panel">
+                <div class="user-directory-toolbar">
+                    <div>
+                        <h3>Customer Accounts</h3>
+                        <p>Search by customer ID, username or email address.</p>
+                    </div>
+                    <input
+                        type="search"
+                        id="userDirectorySearch"
+                        placeholder="Search ID, username or email..."
+                        autocomplete="off"
+                        aria-label="Search customer accounts"
+                    >
+                </div>
+                <div id="userDirectoryFeedback" class="user-directory-feedback" role="status" aria-live="polite"></div>
+                <div class="table-scroll user-directory-table-scroll">
+                    <table class="user-directory-table">
+                        <thead>
+                            <tr>
+                                <th>Customer ID</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Email verified</th>
+                                <th>Bookings</th>
+                                <th>Passengers</th>
+                                <th>Status</th>
+                                <th>Joined</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="userDirectoryBody">
+                            <tr><td colspan="9">Loading customer accounts...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="glass panel user-directory-panel">
+                <div>
+                    <h3>Administrator Accounts</h3>
+                    <p>Read-only directory. Administrator accounts cannot be deactivated or permanently deleted here.</p>
+                </div>
+                <div class="table-scroll user-directory-table-scroll">
+                    <table class="user-directory-table">
+                        <thead>
+                            <tr>
+                                <th>Administrator ID</th>
+                                <th>Username</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Joined</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminDirectoryBody">
+                            <tr><td colspan="5">Loading administrator accounts...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <div id="ownerDeleteModal" class="owner-delete-modal hidden" role="dialog"
+             aria-modal="true" aria-labelledby="ownerDeleteTitle">
+            <div class="glass panel owner-delete-dialog">
+                <button type="button" id="closeOwnerDeleteModal" class="owner-delete-close"
+                        aria-label="Close permanent deletion dialog">&times;</button>
+                <span class="section-kicker">IRREVERSIBLE ACTION</span>
+                <h2 id="ownerDeleteTitle">Permanently Delete Customer</h2>
+                <p>This permanently erases the customer's SkyReserve account and associated records.
+                   This action cannot be undone.</p>
+                <p id="ownerDeleteCustomerLabel" class="owner-delete-customer"></p>
+
+                <label for="ownerDeletePassword">OWNER PASSWORD</label>
+                <input type="password" id="ownerDeletePassword"
+                       autocomplete="new-password" placeholder="Enter the separate Owner Password">
+
+                <label for="ownerDeleteConfirm">Confirm customer username</label>
+                <input type="text" id="ownerDeleteConfirm"
+                       autocomplete="off" placeholder="Type the exact username">
+
+                <div id="ownerDeleteFeedback" role="status" aria-live="polite"></div>
+
+                <div class="owner-delete-actions">
+                    <button type="button" id="cancelOwnerDelete" class="secondary-btn">Cancel</button>
+                    <button type="button" id="confirmOwnerDelete" class="danger-btn">
+                        Permanently Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+{% endblock %}

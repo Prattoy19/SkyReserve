@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SkyReserve{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='integration.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='customer.css') }}">
+  {% block page_styles %}{% endblock %}
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <div class="plane plane-one">✈</div>
+  <div class="plane plane-two">✈</div>
+
+  {% include 'partials/_customer_nav.html' %}
+
+  <main class="customer-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <a class="floating-support" href="/customer/support" aria-label="Help and support">?</a>
+
+  <footer class="customer-footer">
+    <a class="brand" href="/">
+      <span class="brand-mark">✈</span>
+      <span>SKY<span>RESERVE</span></span>
+    </a>
+    <p>Travel smarter. Fly further.</p>
+    <a href="/customer/support">Help &amp; Support</a>
+  </footer>
+
+  {% include '_shared_modals.html' %}
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  {% block page_scripts %}{% endblock %}
+</body>
+</html>

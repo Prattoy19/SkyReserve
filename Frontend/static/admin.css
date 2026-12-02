@@ -1,0 +1,1113 @@
+/* ============================================================
+   SKYRESERVE ADMINISTRATOR PORTAL
+   ============================================================ */
+
+.admin-topbar {
+    position: sticky;
+    top: 10px;
+    z-index: 100;
+}
+
+.admin-nav,
+.admin-nav-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.admin-nav a,
+.admin-home-link {
+    color: var(--muted, #aab5c8);
+    text-decoration: none;
+    font-size: 13px;
+    transition: color 0.2s ease;
+}
+
+.admin-nav a:hover,
+.admin-home-link:hover {
+    color: #ffffff;
+}
+
+.admin-main {
+    width: min(1440px, calc(100% - 40px));
+    margin: 35px auto 70px;
+    min-height: 65vh;
+}
+
+.admin-page-heading {
+    margin-bottom: 30px;
+}
+
+.admin-page-heading h1 {
+    margin: 10px 0;
+    font-size: clamp(30px, 4vw, 46px);
+}
+
+.admin-page-heading p {
+    color: var(--muted, #aab5c8);
+    max-width: 700px;
+    line-height: 1.7;
+}
+
+.admin-section-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 25px 0;
+    padding: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.admin-section-nav a {
+    color: #dce6f5;
+    text-decoration: none;
+    padding: 9px 14px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.admin-section-nav a:hover {
+    background: rgba(100, 160, 255, 0.2);
+}
+
+.admin-main #adminContent > section {
+    margin-top: 35px;
+    scroll-margin-top: 110px;
+}
+
+.admin-main #adminContent > section h2 {
+    margin-bottom: 10px;
+}
+
+.admin-main #adminContent > section p {
+    color: var(--muted, #aab5c8);
+    line-height: 1.6;
+}
+
+.admin-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 25px 5%;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.admin-footer p,
+.admin-footer a {
+    color: var(--muted, #aab5c8);
+    font-size: 13px;
+}
+
+.admin-footer a {
+    text-decoration: none;
+}
+
+.admin-footer a:hover {
+    color: white;
+}
+
+@media (max-width: 900px) {
+    .admin-topbar {
+        flex-wrap: wrap;
+    }
+
+    .admin-nav {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .admin-nav-right {
+        margin-left: auto;
+    }
+}
+
+@media (max-width: 600px) {
+    .admin-main {
+        width: calc(100% - 24px);
+        margin-top: 25px;
+    }
+
+    .admin-nav {
+        gap: 10px;
+        justify-content: flex-start;
+    }
+
+    .admin-nav a {
+        font-size: 12px;
+    }
+
+    .admin-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+
+/* ============================================================
+   PHASE 0: ADMIN DASHBOARD LAYOUT CORRECTIONS
+   ============================================================ */
+
+/* Keep the sticky administrator header above page content. */
+.admin-topbar {
+    top: 10px;
+    z-index: 100;
+}
+
+/* Prevent navigation targets from hiding behind the sticky header. */
+.admin-anchor {
+    display: block;
+    height: 1px;
+    scroll-margin-top: 125px;
+}
+
+/* Keep all four dashboard metrics in one balanced row. */
+.admin-main .admin-metrics-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+    align-items: stretch;
+}
+
+.admin-main .admin-metrics-grid .metric {
+    min-width: 0;
+}
+
+/* Tablet layout. */
+@media (max-width: 950px) {
+    .admin-main .admin-metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mobile layout. */
+@media (max-width: 420px) {
+    .admin-main .admin-metrics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Give dashboard sections enough clearance below the sticky header. */
+.admin-main #adminContent > section {
+    scroll-margin-top: 125px;
+}
+
+/* SKYRESERVE ADMIN CUSTOMER SUPPORT UI */
+
+#adminSupportContent {
+    margin-top: 22px;
+}
+
+.support-dashboard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.support-panel {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 16px;
+    background: rgba(255,255,255,.035);
+}
+
+.support-panel h3 {
+    margin: 0 0 15px;
+}
+
+.support-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.support-stat {
+    padding: 14px;
+    border-radius: 12px;
+    background: rgba(255,255,255,.055);
+    min-width: 0;
+}
+
+.support-stat strong {
+    display: block;
+    font-size: 23px;
+    color: var(--accent, #f4c542);
+}
+
+.support-stat span {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted, #aab5c8);
+    font-size: 12px;
+}
+
+.support-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.support-toolbar input,
+.support-toolbar select,
+.support-detail select,
+.support-reply textarea {
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 9px;
+    background: rgba(10,15,28,.8);
+    color: inherit;
+    font: inherit;
+}
+
+.support-toolbar input {
+    flex: 1 1 190px;
+}
+
+.support-toolbar select {
+    flex: 0 1 170px;
+}
+
+.support-ticket-list {
+    display: grid;
+    gap: 10px;
+    max-height: 650px;
+    overflow-y: auto;
+}
+
+.support-ticket {
+    width: 100%;
+    padding: 14px;
+    text-align: left;
+    color: inherit;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 11px;
+    background: rgba(255,255,255,.025);
+    cursor: pointer;
+}
+
+.support-ticket:hover,
+.support-ticket.active {
+    border-color: var(--accent, #f4c542);
+    background: rgba(244,197,66,.07);
+}
+
+.support-ticket-top,
+.support-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.support-ticket p {
+    margin: 9px 0;
+    color: var(--muted, #aab5c8);
+    font-size: 13px;
+}
+
+.support-ticket small,
+.support-muted {
+    color: var(--muted, #aab5c8);
+    font-size: 12px;
+}
+
+.support-status {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    background: rgba(255,255,255,.09);
+}
+
+.support-status.open {
+    color: #ffd36a;
+}
+
+.support-status.in_progress {
+    color: #83c8ff;
+}
+
+.support-status.resolved {
+    color: #8de0a2;
+}
+
+.support-status.closed {
+    color: #b9b9c5;
+}
+
+.support-detail {
+    min-height: 300px;
+}
+
+.support-detail-header {
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.support-detail-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.support-detail-controls select {
+    flex: 1 1 150px;
+}
+
+.support-conversation {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 420px;
+    overflow-y: auto;
+    padding: 14px 0;
+    border-top: 1px solid rgba(255,255,255,.09);
+    border-bottom: 1px solid rgba(255,255,255,.09);
+}
+
+.support-message {
+    max-width: 88%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(255,255,255,.07);
+    overflow-wrap: anywhere;
+}
+
+.support-message.admin {
+    align-self: flex-end;
+    background: rgba(244,197,66,.11);
+    border: 1px solid rgba(244,197,66,.18);
+}
+
+.support-message.customer {
+    align-self: flex-start;
+}
+
+.support-message p {
+    margin: 8px 0;
+    white-space: pre-wrap;
+}
+
+.support-message small {
+    color: var(--muted, #aab5c8);
+    font-size: 11px;
+}
+
+.support-reply {
+    display: grid;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.support-reply textarea {
+    width: 100%;
+    min-height: 105px;
+    resize: vertical;
+}
+
+.support-reply button,
+.support-action-btn {
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--accent, #f4c542);
+    color: #171717;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.support-reply button:disabled,
+.support-action-btn:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.support-empty {
+    padding: 28px 15px;
+    text-align: center;
+    color: var(--muted, #aab5c8);
+}
+
+@media (max-width: 850px) {
+    .support-dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .support-ticket-list {
+        max-height: 420px;
+    }
+}
+
+@media (max-width: 500px) {
+    .support-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .support-panel {
+        padding: 14px;
+    }
+
+    .support-message {
+        max-width: 96%;
+    }
+}
+
+/* ============================================================
+   PRIVATE ADMINISTRATOR MESSAGING
+   ============================================================ */
+
+.admin-message-dashboard {
+    display: grid;
+    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+    gap: 18px;
+    min-height: 560px;
+}
+
+.admin-message-panel {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--border, rgba(255,255,255,.1));
+    border-radius: 15px;
+    background: var(--panel, rgba(255,255,255,.035));
+}
+
+.admin-message-toolbar,
+.admin-message-heading,
+.admin-message-compose-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.admin-message-toolbar {
+    margin-bottom: 15px;
+}
+
+.admin-message-toolbar h3,
+.admin-message-heading h3 {
+    margin: 0;
+}
+
+.admin-message-list {
+    display: grid;
+    gap: 9px;
+    max-height: 490px;
+    overflow-y: auto;
+}
+
+.admin-message-conversation {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--border, rgba(255,255,255,.1));
+    border-radius: 11px;
+    background: rgba(255,255,255,.025);
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.admin-message-conversation:hover,
+.admin-message-conversation.active {
+    border-color: var(--accent, #f4c542);
+    background: rgba(244,197,66,.08);
+}
+
+.admin-message-conversation-top,
+.admin-message-conversation-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-message-conversation strong {
+    overflow-wrap: anywhere;
+}
+
+.admin-message-preview {
+    display: block;
+    margin-top: 7px;
+    color: var(--muted, #aab5c8);
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-message-unread {
+    min-width: 21px;
+    padding: 3px 7px;
+    border-radius: 20px;
+    background: var(--accent, #f4c542);
+    color: #171717;
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
+}
+
+.admin-message-workspace {
+    display: flex;
+    flex-direction: column;
+    min-height: 520px;
+}
+
+.admin-message-heading {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border, rgba(255,255,255,.1));
+}
+
+.admin-message-members {
+    margin-top: 5px;
+    color: var(--muted, #aab5c8);
+    font-size: 12px;
+}
+
+.admin-message-history {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 300px;
+    max-height: 440px;
+    padding: 18px 4px;
+    overflow-y: auto;
+}
+
+.admin-message-bubble {
+    max-width: 78%;
+    padding: 11px 14px;
+    border: 1px solid var(--border, rgba(255,255,255,.1));
+    border-radius: 13px 13px 13px 4px;
+    background: rgba(255,255,255,.055);
+    overflow-wrap: anywhere;
+}
+
+.admin-message-bubble.own {
+    align-self: flex-end;
+    border-color: rgba(244,197,66,.35);
+    border-radius: 13px 13px 4px 13px;
+    background: rgba(244,197,66,.12);
+}
+
+.admin-message-sender,
+.admin-message-time {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--muted, #aab5c8);
+    font-size: 11px;
+}
+
+.admin-message-time {
+    margin: 7px 0 0;
+    text-align: right;
+}
+
+.admin-message-text {
+    margin: 0;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+
+.admin-message-compose {
+    display: grid;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border, rgba(255,255,255,.1));
+}
+
+.admin-message-compose textarea,
+.admin-message-new input,
+.admin-message-new select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--border, rgba(255,255,255,.15));
+    border-radius: 9px;
+    background: rgba(0,0,0,.2);
+    color: inherit;
+    font: inherit;
+}
+
+.admin-message-compose textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.admin-message-new {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 15px;
+    border: 1px solid var(--border, rgba(255,255,255,.1));
+    border-radius: 12px;
+    background: rgba(255,255,255,.025);
+}
+
+.admin-message-admin-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+}
+
+.admin-message-admin-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px;
+    border: 1px solid var(--border, rgba(255,255,255,.1));
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.admin-message-empty {
+    padding: 30px 12px;
+    color: var(--muted, #aab5c8);
+    text-align: center;
+}
+
+@media (max-width: 850px) {
+    .admin-message-dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-message-list {
+        max-height: 300px;
+    }
+
+    .admin-message-workspace {
+        min-height: 450px;
+    }
+}
+
+@media (max-width: 500px) {
+    .admin-message-panel {
+        padding: 13px;
+    }
+
+    .admin-message-bubble {
+        max-width: 94%;
+    }
+
+    .admin-message-compose-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}\n\n/* ADMIN NOTIFICATION CENTER */
+
+/* ADMIN NOTIFICATION CENTER */
+
+.admin-notifications-section {
+    scroll-margin-top: 110px;
+}
+
+.admin-notifications-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.admin-notifications-heading h2 {
+    margin-bottom: 8px;
+}
+
+.admin-notifications-heading p {
+    margin: 0;
+    color: var(--muted, #aab7c8);
+}
+
+.admin-notification-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 21px;
+    height: 21px;
+    margin-left: 5px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #e8b923;
+    color: #171717;
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+.admin-notification-list {
+    display: grid;
+    gap: 12px;
+    height: 420px;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    padding: 4px 10px 4px 2px;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(232, 185, 35, 0.65) rgba(255, 255, 255, 0.06);
+    align-content: start;
+}
+
+.admin-notification-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.admin-notification-list::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+}
+
+.admin-notification-list::-webkit-scrollbar-thumb {
+    background: rgba(232, 185, 35, 0.55);
+    border-radius: 10px;
+}
+
+.admin-notification-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(232, 185, 35, 0.85);
+}
+
+.admin-notification-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 17px 19px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.035);
+}
+
+.admin-notification-item.is-unread {
+    border-color: rgba(232, 185, 35, 0.38);
+    background: rgba(232, 185, 35, 0.065);
+}
+
+.admin-notification-main {
+    min-width: 0;
+    flex: 1;
+}
+
+.admin-notification-title {
+    margin: 0 0 6px;
+    color: #f2f5fa;
+    font-size: 0.98rem;
+    font-weight: 700;
+}
+
+.admin-notification-preview {
+    margin: 0 0 8px;
+    color: #bdc8d7;
+    overflow-wrap: anywhere;
+}
+
+.admin-notification-meta {
+    color: #8998ab;
+    font-size: 0.8rem;
+}
+
+.admin-notification-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+.admin-notification-open,
+.admin-notification-read {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    padding: 8px 11px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #e8edf5;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.82rem;
+}
+
+.admin-notification-open:hover,
+.admin-notification-read:hover {
+    border-color: rgba(232, 185, 35, 0.65);
+    color: #f5ce54;
+}
+
+.admin-notification-empty {
+    padding: 24px;
+    border: 1px dashed rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    color: #aab7c8;
+    text-align: center;
+}
+
+@media (max-width: 650px) {
+    .admin-notification-list {
+        height: 340px;
+    }
+
+    .admin-notification-item {
+        flex-direction: column;
+    }
+
+    .admin-notification-actions {
+        width: 100%;
+    }
+}
+
+
+
+/* USER DIRECTORY STYLES */
+
+.admin-users-section {
+    margin-top: 34px;
+    scroll-margin-top: 24px;
+}
+
+.admin-users-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.admin-users-heading h2 {
+    margin: 5px 0 7px;
+    color: #f2f5fa;
+}
+
+.admin-users-heading p {
+    margin: 0;
+    color: #aab7c8;
+}
+
+.user-directory-panel {
+    margin-bottom: 22px;
+    min-width: 0;
+}
+
+.user-directory-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.user-directory-toolbar input {
+    width: 100%;
+    max-width: 520px;
+}
+
+.user-directory-feedback {
+    min-height: 22px;
+    margin-bottom: 10px;
+    color: #aab7c8;
+    font-size: 0.86rem;
+}
+
+.user-directory-table-scroll {
+    width: 100%;
+    max-height: 520px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+}
+
+.user-directory-table {
+    width: 100%;
+    min-width: 1120px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.user-directory-table th,
+.user-directory-table td {
+    padding: 13px 14px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.075);
+}
+
+.user-directory-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #172234;
+    color: #f0c94b;
+    font-size: 0.78rem;
+    letter-spacing: 0.035em;
+}
+
+.user-directory-table td {
+    color: #d5deea;
+    font-size: 0.86rem;
+}
+
+.user-directory-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.035);
+}
+
+.user-directory-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+.user-directory-status.is-active {
+    color: #8fe0b0;
+    border-color: rgba(80, 205, 135, 0.25);
+    background: rgba(80, 205, 135, 0.09);
+}
+
+.user-directory-status.is-inactive {
+    color: #c2cad5;
+    border-color: rgba(180, 190, 205, 0.2);
+    background: rgba(180, 190, 205, 0.07);
+}
+
+.user-directory-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.user-directory-actions button {
+    padding: 7px 10px;
+    font-size: 0.78rem;
+    white-space: nowrap;
+}
+
+.user-directory-actions button:disabled,
+.owner-delete-actions button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.owner-delete-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+    background: rgba(3, 8, 16, 0.82);
+    backdrop-filter: blur(9px);
+}
+
+.owner-delete-modal.hidden {
+    display: none;
+}
+
+.owner-delete-dialog {
+    width: min(100%, 500px);
+    max-height: calc(100vh - 44px);
+    overflow-y: auto;
+    padding: 28px;
+    border: 1px solid rgba(232, 80, 80, 0.38);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+}
+
+.owner-delete-dialog h2 {
+    margin: 8px 0 12px;
+    color: #fff;
+}
+
+.owner-delete-dialog > p {
+    color: #c0cad8;
+    line-height: 1.6;
+}
+
+.owner-delete-dialog label {
+    display: block;
+    margin: 18px 0 7px;
+    color: #e6edf6;
+    font-size: 0.84rem;
+    font-weight: 700;
+}
+
+.owner-delete-dialog input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.owner-delete-customer {
+    padding: 12px 14px;
+    border: 1px solid rgba(232, 185, 35, 0.25);
+    border-radius: 10px;
+    background: rgba(232, 185, 35, 0.07);
+    color: #f3d36c !important;
+    overflow-wrap: anywhere;
+}
+
+#ownerDeleteFeedback {
+    min-height: 22px;
+    margin-top: 14px;
+    color: #ffb4a9;
+    font-size: 0.86rem;
+}
+
+.owner-delete-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.owner-delete-close {
+    float: right;
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #e8edf5;
+    cursor: pointer;
+    font-size: 1.1rem;
+}
+
+@media (max-width: 650px) {
+    .admin-users-heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .admin-users-heading > button {
+        align-self: flex-start;
+    }
+
+    .user-directory-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .user-directory-table-scroll {
+        max-height: 440px;
+    }
+
+    .owner-delete-dialog {
+        padding: 21px;
+    }
+
+    .owner-delete-actions {
+        flex-direction: column-reverse;
+    }
+
+    .owner-delete-actions button {
+        width: 100%;
+    }
+}

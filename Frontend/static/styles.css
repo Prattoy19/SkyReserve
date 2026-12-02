@@ -176,3 +176,717 @@ footer{max-width:1240px;margin:auto;padding:35px 22px 55px;display:flex;justify-
     flex-basis: 100%;
   }
 }
+
+/* SKYRESERVE OUR TEAM SECTION */
+.team-section-title {
+  gap: 20px;
+}
+
+.team-intro {
+  max-width: 420px;
+  margin: 0;
+  color: #888;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.team-card {
+  min-width: 0;
+  min-height: 260px;
+  padding: 22px;
+  border-radius: 20px;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.team-card:hover {
+  transform: translateY(-4px);
+  background: var(--glass-strong);
+}
+
+.team-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.team-avatar {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 210, 26, 0.35);
+  border-radius: 15px;
+  background: rgba(255, 210, 26, 0.08);
+  color: var(--yellow);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.team-role-tag {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  color: var(--yellow);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-align: center;
+}
+
+.team-card h3 {
+  margin: 20px 0 3px;
+  color: var(--white);
+  font-size: 21px;
+}
+
+.team-chinese {
+  margin: 0 0 13px;
+  color: #777;
+  font-size: 12px;
+}
+
+.team-role {
+  margin: 0 0 12px;
+  color: var(--yellow);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.team-description {
+  margin: 0;
+  color: #888;
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 950px) {
+  .team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .team-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .team-section-title {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .team-card {
+    min-height: 0;
+  }
+}
+/* MOBILE HEADER OVERFLOW FIX */
+@media (max-width: 650px) {
+  .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    width: auto;
+    min-width: 0;
+  }
+
+  .topbar .brand {
+    min-width: 0;
+  }
+
+  .topbar .auth-area {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .topbar .auth-chip {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .topbar .auth-area button {
+    flex: 0 0 auto;
+  }
+
+  .topbar #bookCta {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    justify-content: center;
+  }
+}
+
+
+/* ADMIN TABLES MOBILE CARD LAYOUT */
+@media (max-width: 650px) {
+  .admin-table-wrap {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .admin-table-wrap .table-scroll {
+    overflow: visible;
+    width: 100%;
+    padding: 10px;
+  }
+
+  .admin-table-wrap .table-scroll table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .admin-table-wrap .table-scroll thead {
+    display: none;
+  }
+
+  .admin-table-wrap .table-scroll tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .admin-table-wrap .table-scroll tbody tr {
+    display: block;
+    width: 100%;
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.025);
+  }
+
+  .admin-table-wrap .table-scroll tbody tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .admin-table-wrap .table-scroll tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    padding: 10px 2px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 12px;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-table-wrap .table-scroll tbody td:last-child {
+    border-bottom: 0;
+  }
+
+  .admin-table-wrap .table-scroll tbody td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 38%;
+    color: #888;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .admin-table-wrap .table-scroll tbody td[colspan] {
+    display: block;
+    text-align: center;
+  }
+
+  .admin-table-wrap .table-scroll tbody td[colspan]::before {
+    content: none;
+  }
+
+  .admin-table-wrap .status-select {
+    max-width: 60%;
+    min-width: 0;
+  }
+
+  .admin-table-wrap .occupancy-bar {
+    flex: 0 1 70px;
+    max-width: 70px;
+  }
+
+  .admin-table-wrap .manifest-btn {
+    flex: 0 0 auto;
+  }
+}
+
+
+/* ADMINISTRATOR HOMEPAGE WELCOME BANNER */
+.admin-welcome-banner {
+  max-width: 1196px;
+  margin: 28px auto 0;
+  padding: 25px 28px;
+  border: 1px solid rgba(255, 210, 26, .28);
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  background: linear-gradient(115deg, rgba(255, 210, 26, .12), rgba(255, 255, 255, .035));
+}
+.admin-welcome-copy { max-width: 700px; }
+.admin-banner-kicker {
+  color: var(--yellow);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+.admin-welcome-copy h2 {
+  margin: 8px 0;
+  font-size: clamp(22px, 3vw, 30px);
+  letter-spacing: -.04em;
+}
+.admin-welcome-copy p {
+  margin: 0;
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.admin-banner-link {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 17px;
+  border-radius: 12px;
+  background: var(--yellow);
+  color: #080808;
+  font-size: 12px;
+  font-weight: 800;
+  transition: transform .2s, background .2s;
+}
+.admin-banner-link:hover {
+  transform: translateY(-2px);
+  background: #ffe04f;
+}
+
+/* SIGN-OUT CONFIRMATION */
+.signout-modal {
+  width: min(460px, 100%);
+  text-align: center;
+  padding: 38px;
+}
+.signout-mark {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 210, 26, .13);
+  border: 1px solid rgba(255, 210, 26, .35);
+  color: var(--yellow);
+  font-size: 27px;
+}
+.signout-modal h2 {
+  margin: 12px 0;
+  font-size: 27px;
+  letter-spacing: -.04em;
+}
+.signout-modal > p {
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.signout-modal .signout-note {
+  color: #777;
+  margin: 12px 0 24px;
+}
+.signout-return-btn {
+  width: 100%;
+  justify-content: center;
+  gap: 12px;
+}
+
+@media(max-width: 950px) {
+  .admin-welcome-banner {
+    margin: 24px 22px 0;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media(max-width: 650px) {
+  .admin-welcome-banner {
+    margin: 20px 15px 0;
+    padding: 20px;
+  }
+  .admin-banner-link { width: 100%; justify-content: center; }
+  .signout-modal { padding: 27px 21px; }
+}
+
+/* FLIGHT OCCUPANCY TABLE — COMPACT RESPONSIVE LAYOUT */
+.admin-table-wrap:has(#occupancyBody) .table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 210, 26, .45) rgba(255, 255, 255, .05);
+}
+
+.admin-table-wrap:has(#occupancyBody) table {
+  width: 100%;
+  min-width: 900px;
+  table-layout: auto;
+}
+
+.admin-table-wrap:has(#occupancyBody) th,
+.admin-table-wrap:has(#occupancyBody) td {
+  padding: 11px 12px;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.admin-table-wrap:has(#occupancyBody) th {
+  font-size: 9px;
+}
+
+.admin-table-wrap:has(#occupancyBody) td:first-child b {
+  color: var(--yellow);
+}
+
+.admin-table-wrap:has(#occupancyBody) .occupancy-bar {
+  display: inline-block;
+  width: 65px;
+  min-width: 65px;
+  vertical-align: middle;
+}
+
+.admin-table-wrap:has(#occupancyBody) .status-select {
+  min-width: 105px;
+  padding: 8px 7px;
+  font-size: 11px;
+}
+
+.admin-table-wrap:has(#occupancyBody) .manifest-btn {
+  white-space: nowrap;
+  padding: 7px 10px;
+  font-size: 10px;
+}
+
+@media (max-width: 650px) {
+  .admin-table-wrap:has(#occupancyBody) .table-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 8px;
+  }
+
+  .admin-table-wrap:has(#occupancyBody) .table-scroll table {
+    display: table;
+    width: 900px;
+    min-width: 900px;
+  }
+
+  .admin-table-wrap:has(#occupancyBody) .table-scroll thead {
+    display: table-header-group;
+  }
+
+  .admin-table-wrap:has(#occupancyBody) .table-scroll tbody {
+    display: table-row-group;
+    width: auto;
+  }
+
+  .admin-table-wrap:has(#occupancyBody) .table-scroll tbody tr {
+    display: table-row;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .admin-table-wrap:has(#occupancyBody) .table-scroll tbody td {
+    display: table-cell;
+    width: auto;
+    min-width: 0;
+    padding: 10px 9px;
+    border-bottom: 1px solid rgba(255, 255, 255, .06);
+    font-size: 11px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .admin-table-wrap:has(#occupancyBody) .table-scroll tbody td::before {
+    content: none;
+  }
+}
+
+/* FLIGHT OCCUPANCY � INTERNAL VERTICAL SCROLL */
+.admin-table-wrap:has(#occupancyBody) .table-scroll {
+  max-height: 460px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.admin-table-wrap:has(#occupancyBody) thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #111;
+}
+
+/* FLIGHT OCCUPANCY SEARCH */
+.flight-occupancy-head {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.flight-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.flight-search input {
+  width: min(280px, 38vw);
+  min-width: 160px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255,255,255,.06);
+  color: #eee;
+  font: inherit;
+  outline: none;
+}
+
+.flight-search input:focus {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 2px rgba(255,210,0,.12);
+}
+
+.flight-search input::placeholder {
+  color: #777;
+}
+
+.flight-search button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255,255,255,.06);
+  color: #ddd;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.flight-search button:hover {
+  color: var(--yellow);
+  border-color: var(--yellow);
+}
+
+@media (max-width: 700px) {
+  .flight-occupancy-head .flight-search {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .flight-search input {
+    width: auto;
+    min-width: 0;
+    flex: 1;
+  }
+}
+/* AUDIT LOG DATE FILTER AND INTERNAL SCROLL */
+.audit-log-head {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.audit-date-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.audit-date-filter input {
+  width: min(190px, 32vw);
+  min-width: 145px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255,255,255,.06);
+  color: #eee;
+  color-scheme: dark;
+  font: inherit;
+}
+
+.audit-date-filter input:focus {
+  border-color: var(--yellow);
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(255,210,0,.12);
+}
+
+.audit-date-filter button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255,255,255,.06);
+  color: #ddd;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.audit-date-filter button:hover {
+  color: var(--yellow);
+  border-color: var(--yellow);
+}
+
+.admin-table-wrap:has(#auditBody) .table-scroll {
+  max-height: 460px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.admin-table-wrap:has(#auditBody) thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #111;
+}
+
+@media (max-width: 700px) {
+  .audit-log-head .audit-date-filter {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .audit-date-filter input {
+    width: auto;
+    min-width: 0;
+    flex: 1;
+  }
+}
+
+/* DAILY REVENUE DATE FILTER AND INTERNAL SCROLL */
+.revenue-head {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.revenue-date-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.revenue-date-filter input {
+  width: min(190px, 32vw);
+  min-width: 145px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255,255,255,.06);
+  color: #eee;
+  color-scheme: dark;
+  font: inherit;
+}
+
+.revenue-date-filter input:focus {
+  border-color: var(--yellow);
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(255,210,0,.12);
+}
+
+.revenue-date-filter button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255,255,255,.06);
+  color: #ddd;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.revenue-date-filter button:hover {
+  color: var(--yellow);
+  border-color: var(--yellow);
+}
+
+.admin-table-wrap:has(#revenueBody) .table-scroll {
+  max-height: 460px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.admin-table-wrap:has(#revenueBody) thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #111;
+}
+
+@media (max-width: 700px) {
+  .revenue-head .revenue-date-filter {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .revenue-date-filter input {
+    width: auto;
+    min-width: 0;
+    flex: 1;
+  }
+}
+
+
+/* Keep the admin welcome banner hidden for signed-out users and customers. */
+.admin-welcome-banner.hidden { display: none !important; }
+
+
+/* PASSWORD VISIBILITY TOGGLE */
+.password-field {
+  position: relative;
+  width: 100%;
+}
+
+.password-field input {
+  padding-right: 76px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #aaa;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  color: var(--yellow);
+  background: rgba(255, 210, 26, .08);
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}

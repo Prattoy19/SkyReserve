@@ -242,7 +242,7 @@ def create_app(test_config=None):
             user = db.fetch_one(
                 conn,
                 """
-                SELECT u.user_id, u.username, u.email, u.role, u.is_active,
+                SELECT u.user_id, u.username, u.email, u.email_verified, u.role, u.is_active,
                        t.family_id, t.token_hash
                 FROM api_token t
                 JOIN app_user u ON u.user_id = t.user_id
@@ -526,7 +526,7 @@ def create_app(test_config=None):
         return response
 
     @app.post("/api/auth/refresh")
-    @limiter.limit("30 per hour")
+    @limiter.limit("120 per hour")
     def refresh_access_token():
         require_csrf_for_refresh()
         refresh_token = request.cookies.get("airline_refresh", "")
@@ -638,6 +638,7 @@ def create_app(test_config=None):
                 "user_id": g.current_user["user_id"],
                 "username": g.current_user["username"],
                 "email": g.current_user["email"],
+                "email_verified": g.current_user["email_verified"],
                 "role": g.current_user["role"],
             }
         )
@@ -787,13 +788,175 @@ def create_app(test_config=None):
             rows = db.fetch_all(
                 conn,
                 """
-                SELECT passenger_id, first_name, last_name, email, phone, passport_no, date_of_birth, created_at
-                FROM passenger WHERE owner_user_id = %s ORDER BY passenger_id
+                SELECT
+                    p.passenger_id, p.first_name, p.last_name,
+                    p.email, p.phone, p.passport_no, p.date_of_birth,
+                    p.created_at,
+                    EXISTS (
+                        SELECT 1
+                        FROM ticket t
+                        WHERE t.passenger_id = p.passenger_id
+                    ) AS has_tickets
+                FROM passenger p
+                WHERE p.owner_user_id = %s
+                ORDER BY p.passenger_id
                 """,
                 (g.current_user["user_id"],),
             )
         return jsonify(rows)
 
+    @app.delete("/api/passengers/<int:passenger_id>")
+    @auth_required()
+    def delete_passenger(passenger_id):
+        with db.get_db() as conn:
+            with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                cur.execute(
+                    """
+                    SELECT passenger_id
+                    FROM passenger
+                    WHERE passenger_id = %s AND owner_user_id = %s
+                    FOR UPDATE
+                    """,
+                    (passenger_id, g.current_user["user_id"]),
+                )
+                passenger = cur.fetchone()
+
+                if not passenger:
+                    raise ApiError("Passenger profile not found.", 404)
+
+                cur.execute(
+                    """
+                    SELECT EXISTS (
+                        SELECT 1 FROM ticket WHERE passenger_id = %s
+                    ) AS has_tickets
+                    """,
+                    (passenger_id,),
+                )
+
+                if cur.fetchone()["has_tickets"]:
+                    raise ApiError(
+                        "This passenger cannot be deleted because existing tickets are linked to the profile.",
+                        409,
+                    )
+
+                cur.execute(
+                    """
+                    DELETE FROM passenger
+                    WHERE passenger_id = %s AND owner_user_id = %s
+                    """,
+                    (passenger_id, g.current_user["user_id"]),
+                )
+
+        return jsonify({"message": "Passenger profile deleted successfully."})
+    @app.put("/api/passengers/<int:passenger_id>")
+    @auth_required()
+    def update_passenger(passenger_id):
+        data = _json_object()
+
+        first_name = _required_text(data, "first_name", max_length=50)
+        last_name = _required_text(data, "last_name", max_length=50)
+        passport_no = _required_text(
+            data, "passport_no", min_length=4, max_length=32
+        ).upper()
+
+        dob_text = _required_text(
+            data, "date_of_birth", min_length=10, max_length=10
+        )
+        try:
+            dob = date.fromisoformat(dob_text)
+        except ValueError:
+            raise ApiError("date_of_birth must use YYYY-MM-DD format.", 400)
+
+        if dob >= date.today():
+            raise ApiError("Date of birth must be in the past.", 400)
+        if dob < date(1900, 1, 1):
+            raise ApiError("Date of birth must be on or after 1900-01-01.", 400)
+
+        email = data.get("email")
+        if email is not None:
+            if not isinstance(email, str) or len(email) > 254:
+                raise ApiError("Passenger email is invalid.", 400)
+            email = email.strip().lower() or None
+            if email and not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+                raise ApiError("Passenger email is invalid.", 400)
+
+        phone = data.get("phone")
+        if phone is not None:
+            if not isinstance(phone, str) or len(phone) > 25:
+                raise ApiError("Passenger phone is invalid.", 400)
+            phone = phone.strip() or None
+
+        try:
+            with db.get_db() as conn:
+                with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                    cur.execute(
+                        """
+                        SELECT first_name, last_name, passport_no, date_of_birth
+                        FROM passenger
+                        WHERE passenger_id = %s AND owner_user_id = %s
+                        FOR UPDATE
+                        """,
+                        (passenger_id, g.current_user["user_id"]),
+                    )
+                    passenger = cur.fetchone()
+
+                    if not passenger:
+                        raise ApiError("Passenger profile not found.", 404)
+
+                    cur.execute(
+                        """
+                        SELECT EXISTS (
+                            SELECT 1 FROM ticket WHERE passenger_id = %s
+                        ) AS has_tickets
+                        """,
+                        (passenger_id,),
+                    )
+                    has_tickets = cur.fetchone()["has_tickets"]
+
+                    identity_changed = (
+                        first_name != passenger["first_name"]
+                        or last_name != passenger["last_name"]
+                        or passport_no != passenger["passport_no"]
+                        or dob != passenger["date_of_birth"]
+                    )
+
+                    if has_tickets and identity_changed:
+                        raise ApiError(
+                            "Name, passport number, and date of birth cannot "
+                            "be changed because this passenger has existing tickets.",
+                            409,
+                        )
+
+                    cur.execute(
+                        """
+                        UPDATE passenger
+                        SET first_name = %s,
+                            last_name = %s,
+                            email = %s,
+                            phone = %s,
+                            passport_no = %s,
+                            date_of_birth = %s
+                        WHERE passenger_id = %s AND owner_user_id = %s
+                        RETURNING passenger_id, first_name, last_name,
+                                  email, phone, passport_no, date_of_birth
+                        """,
+                        (
+                            first_name,
+                            last_name,
+                            email,
+                            phone,
+                            passport_no,
+                            dob,
+                            passenger_id,
+                            g.current_user["user_id"],
+                        ),
+                    )
+                    result = dict(cur.fetchone())
+
+        except psycopg2.errors.UniqueViolation:
+            raise ApiError("That passport number is already registered.", 409)
+
+        return jsonify(result)
     # ---------------- Public flight search ----------------
 
     @app.get("/api/flights/search")
@@ -1305,6 +1468,17 @@ def create_app(test_config=None):
                 """,
                 (booking["booking_id"],),
             )
+            booking["payment"] = db.fetch_one(
+                conn,
+                """
+                SELECT amount, payment_method, payment_date, status, transaction_ref
+                FROM payment
+                WHERE booking_id = %s
+                ORDER BY payment_date DESC, payment_id DESC
+                LIMIT 1
+                """,
+                (booking["booking_id"],),
+            )
         return jsonify(booking)
 
     @app.post("/api/bookings/<string:reference>/cancel")
@@ -1639,6 +1813,369 @@ def create_app(test_config=None):
         return jsonify(rows)
 
 
+    @app.get("/api/admin/users/admins")
+    @auth_required(admin=True)
+    def admin_list_administrator_ids():
+        with db.get_db() as conn:
+            rows = db.fetch_all(
+                conn,
+                """
+                SELECT user_id, username, role, is_active, created_at
+                FROM app_user
+                WHERE role = 'admin'
+                ORDER BY user_id
+                """
+            )
+
+        return jsonify({"admins": rows})
+
+    @app.get("/api/admin/users")
+    @auth_required(admin=True)
+    def admin_list_users():
+        search = request.args.get("search", "").strip()[:100]
+
+        with db.get_db() as conn:
+            rows = db.fetch_all(
+                conn,
+                """
+                SELECT
+                    u.user_id,
+                    u.username,
+                    u.email,
+                    u.email_verified,
+                    u.is_active,
+                    u.created_at,
+                    (SELECT COUNT(*) FROM booking b
+                     WHERE b.created_by_user_id = u.user_id) AS booking_count,
+                    (SELECT COUNT(*) FROM passenger p
+                     WHERE p.owner_user_id = u.user_id) AS passenger_count
+                FROM app_user u
+                WHERE u.role = 'customer'
+                  AND (
+                    %s = ''
+                    OR u.username ILIKE %s
+                    OR u.email ILIKE %s
+                    OR u.user_id::text = %s
+                  )
+                ORDER BY u.user_id DESC
+                LIMIT 500
+                """,
+                (search, f"%{search}%", f"%{search}%", search),
+            )
+
+        return jsonify({"users": rows})
+
+    @app.patch("/api/admin/users/<int:user_id>/status")
+    @auth_required(admin=True)
+    def admin_update_customer_status(user_id):
+        data = _json_object()
+        is_active = data.get("is_active")
+
+        if not isinstance(is_active, bool):
+            raise ApiError("'is_active' must be true or false.", 400)
+
+        with db.get_db() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT role, is_active
+                    FROM app_user
+                    WHERE user_id = %s
+                    FOR UPDATE
+                    """,
+                    (user_id,),
+                )
+                target = cur.fetchone()
+
+                if not target or target[0] != "customer":
+                    raise ApiError("Customer account not found.", 404)
+
+                cur.execute(
+                    """
+                    UPDATE app_user
+                    SET is_active = %s, updated_at = CURRENT_TIMESTAMP
+                    WHERE user_id = %s AND role = 'customer'
+                    """,
+                    (is_active, user_id),
+                )
+
+                if not is_active:
+                    cur.execute(
+                        """
+                        UPDATE api_token
+                        SET revoked_at = COALESCE(revoked_at, CURRENT_TIMESTAMP)
+                        WHERE user_id = %s
+                        """,
+                        (user_id,),
+                    )
+
+        return jsonify({
+            "message": "Customer account reactivated." if is_active
+                       else "Customer account deactivated. All sessions were revoked.",
+            "user_id": user_id,
+            "is_active": is_active,
+        })
+
+    @app.post("/api/admin/users/<int:user_id>/permanent-delete")
+    @limiter.limit("3 per hour")
+    @auth_required(admin=True)
+    def admin_permanently_delete_customer(user_id):
+        data = _json_object()
+        owner_password = data.get("owner_password")
+        if not isinstance(owner_password, str) or not 12 <= len(owner_password) <= 128:
+            raise ApiError(
+                "'owner_password' must be between 12 and 128 characters.", 400
+            )
+        confirm_username = _required_text(
+            data, "confirm_username", min_length=3, max_length=32
+        )
+
+        deleted_counts = {}
+
+        with db.get_db() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT user_id, username, role
+                    FROM app_user
+                    WHERE user_id = %s
+                    FOR UPDATE
+                    """,
+                    (user_id,),
+                )
+                target = cur.fetchone()
+
+                if not target or target[2] != "customer":
+                    raise ApiError("Customer account not found.", 404)
+
+                if target[1].casefold() != confirm_username.casefold():
+                    raise ApiError("Username confirmation does not match.", 400)
+
+                cur.execute(
+                    """
+                    SELECT password_hash
+                    FROM owner_security
+                    WHERE security_id = 1
+                    """
+                )
+                owner_record = cur.fetchone()
+
+                if not owner_record or not verify_password(
+                    owner_record[0], owner_password
+                ):
+                    raise ApiError("Owner authorization failed.", 403)
+
+                cur.execute(
+                    """
+                    SELECT sm.support_message_id
+                    FROM support_message sm
+                    JOIN support_request sr
+                      ON sr.support_request_id = sm.support_request_id
+                    WHERE sm.sender_user_id = %s
+                      AND sr.customer_user_id <> %s
+                    LIMIT 1
+                    """,
+                    (user_id, user_id),
+                )
+                if cur.fetchone():
+                    raise ApiError(
+                        "Deletion stopped: this customer's message is part of "
+                        "another customer's support request. Manual review is required.",
+                        409,
+                    )
+
+                cur.execute(
+                    "SELECT support_request_id FROM support_request WHERE customer_user_id = %s",
+                    (user_id,),
+                )
+                support_request_ids = [row[0] for row in cur.fetchall()]
+
+                cur.execute(
+                    "SELECT support_message_id FROM support_message WHERE sender_user_id = %s",
+                    (user_id,),
+                )
+                message_ids = {row[0] for row in cur.fetchall()}
+
+                if support_request_ids:
+                    cur.execute(
+                        """
+                        SELECT support_message_id
+                        FROM support_message
+                        WHERE support_request_id = ANY(%s)
+                        """,
+                        (support_request_ids,),
+                    )
+                    message_ids.update(row[0] for row in cur.fetchall())
+
+                cur.execute(
+                    "SELECT booking_id FROM booking WHERE created_by_user_id = %s",
+                    (user_id,),
+                )
+                booking_ids = [row[0] for row in cur.fetchall()]
+
+                cur.execute(
+                    "SELECT passenger_id FROM passenger WHERE owner_user_id = %s",
+                    (user_id,),
+                )
+                passenger_ids = [row[0] for row in cur.fetchall()]
+
+                cur.execute(
+                    """
+                    SELECT ticket_id
+                    FROM ticket
+                    WHERE booking_id = ANY(%s) OR passenger_id = ANY(%s)
+                    """,
+                    (booking_ids, passenger_ids),
+                )
+                ticket_ids = [row[0] for row in cur.fetchall()]
+
+                # Never erase tickets or passengers linked to another customer.
+                cur.execute(
+                    """
+                    SELECT t.ticket_id
+                    FROM ticket t
+                    JOIN booking b ON b.booking_id = t.booking_id
+                    LEFT JOIN passenger p ON p.passenger_id = t.passenger_id
+                    WHERE
+                        (t.passenger_id = ANY(%s)
+                         AND b.created_by_user_id IS DISTINCT FROM %s)
+                        OR
+                        (b.created_by_user_id = %s
+                         AND p.owner_user_id IS DISTINCT FROM %s)
+                    LIMIT 1
+                    """,
+                    (passenger_ids, user_id, user_id, user_id),
+                )
+                unsafe_ticket = cur.fetchone()
+
+                if unsafe_ticket:
+                    raise ApiError(
+                        "Deletion stopped: a ticket is linked to another "
+                        "customer's booking or passenger. Manual review is required.",
+                        409,
+                    )
+
+                def delete_rows(label, sql, params):
+                    cur.execute(sql, params)
+                    deleted_counts[label] = cur.rowcount
+
+                delete_rows(
+                    "notifications",
+                    """
+                    DELETE FROM notification
+                    WHERE recipient_user_id = %s
+                       OR support_message_id = ANY(%s)
+                    """,
+                    (user_id, list(message_ids)),
+                )
+
+                delete_rows(
+                    "support_messages",
+                    """
+                    DELETE FROM support_message
+                    WHERE support_request_id = ANY(%s)
+                       OR sender_user_id = %s
+                    """,
+                    (support_request_ids, user_id),
+                )
+
+                delete_rows(
+                    "support_requests",
+                    "DELETE FROM support_request WHERE customer_user_id = %s",
+                    (user_id,),
+                )
+
+                delete_rows(
+                    "baggage",
+                    "DELETE FROM baggage WHERE ticket_id = ANY(%s)",
+                    (ticket_ids,),
+                )
+
+                delete_rows(
+                    "tickets",
+                    """
+                    DELETE FROM ticket
+                    WHERE booking_id = ANY(%s) OR passenger_id = ANY(%s)
+                    """,
+                    (booking_ids, passenger_ids),
+                )
+
+                delete_rows(
+                    "payments",
+                    "DELETE FROM payment WHERE booking_id = ANY(%s)",
+                    (booking_ids,),
+                )
+
+                delete_rows(
+                    "AI offers",
+                    """
+                    DELETE FROM ai_discount_offers
+                    WHERE user_id = %s OR booking_id = ANY(%s)
+                    """,
+                    (user_id, booking_ids),
+                )
+
+                delete_rows(
+                    "bookings",
+                    "DELETE FROM booking WHERE created_by_user_id = %s",
+                    (user_id,),
+                )
+
+                if booking_ids:
+                    delete_rows(
+                        "booking audit entries",
+                        """
+                        DELETE FROM audit_log
+                        WHERE table_name = 'booking'
+                          AND record_id = ANY(%s)
+                        """,
+                        ([str(value) for value in booking_ids],),
+                    )
+
+                delete_rows(
+                    "passengers",
+                    "DELETE FROM passenger WHERE owner_user_id = %s",
+                    (user_id,),
+                )
+
+                delete_rows(
+                    "flight search events",
+                    "DELETE FROM flight_search_events WHERE user_id = %s",
+                    (user_id,),
+                )
+
+                delete_rows(
+                    "API tokens",
+                    "DELETE FROM api_token WHERE user_id = %s",
+                    (user_id,),
+                )
+
+                delete_rows(
+                    "email verification records",
+                    "DELETE FROM email_verification WHERE user_id = %s",
+                    (user_id,),
+                )
+
+                delete_rows(
+                    "password reset records",
+                    "DELETE FROM password_reset_token WHERE user_id = %s",
+                    (user_id,),
+                )
+
+                delete_rows(
+                    "customer account",
+                    "DELETE FROM app_user WHERE user_id = %s AND role = 'customer'",
+                    (user_id,),
+                )
+
+                if deleted_counts["customer account"] != 1:
+                    raise RuntimeError("Customer deletion did not complete.")
+
+        return jsonify({
+            "message": "Customer account and associated SkyReserve records permanently erased.",
+            "deleted_counts": deleted_counts,
+        })
+
     @app.post("/api/admin/ai/discount-recommendation")
     @limiter.limit("10 per minute")
     @auth_required(admin=True)
@@ -1756,6 +2293,1155 @@ def create_app(test_config=None):
         return jsonify(result)
 
 
+    # ============================================================
+    # CUSTOMER HELP & SUPPORT
+    # ============================================================
+
+    @app.get("/api/support/requests")
+    @auth_required()
+    def customer_list_support_requests():
+        customer_user_id = g.current_user["user_id"]
+
+        with db.get_db() as conn:
+            requests_list = db.fetch_all(
+                conn,
+                """
+                SELECT
+                    support_request_id,
+                    category,
+                    subject,
+                    description,
+                    status,
+                    booking_id,
+                    passenger_id,
+                    assigned_admin_id,
+                    created_at,
+                    updated_at
+                FROM support_request
+                WHERE customer_user_id = %s
+                ORDER BY updated_at DESC, support_request_id DESC
+                """,
+                (customer_user_id,),
+            )
+
+        return jsonify({"requests": requests_list})
+
+    @app.post("/api/support/requests")
+    @auth_required()
+    def customer_create_support_request():
+        data = _json_object()
+        customer_user_id = g.current_user["user_id"]
+
+        category = _required_text(data, "category", max_length=20).lower()
+        allowed_categories = {
+            "booking", "payment", "flight",
+            "passenger", "account", "other",
+        }
+
+        if category not in allowed_categories:
+            raise ApiError("Invalid support category.", 400)
+
+        subject = _required_text(data, "subject", max_length=150)
+        description = _required_text(
+            data, "description", max_length=5000
+        )
+
+        booking_id = None
+        passenger_id = None
+
+        if data.get("booking_id") is not None:
+            booking_id = _positive_int(data, "booking_id")
+
+        if data.get("passenger_id") is not None:
+            passenger_id = _positive_int(data, "passenger_id")
+
+        with db.get_db() as conn:
+            if booking_id is not None:
+                booking = db.fetch_one(
+                    conn,
+                    """
+                    SELECT booking_id
+                    FROM booking
+                    WHERE booking_id = %s
+                      AND created_by_user_id = %s
+                    """,
+                    (booking_id, customer_user_id),
+                )
+
+                if not booking:
+                    raise ApiError(
+                        "Booking not found in your account.", 404
+                    )
+
+            if passenger_id is not None:
+                passenger = db.fetch_one(
+                    conn,
+                    """
+                    SELECT passenger_id
+                    FROM passenger
+                    WHERE passenger_id = %s
+                      AND owner_user_id = %s
+                    """,
+                    (passenger_id, customer_user_id),
+                )
+
+                if not passenger:
+                    raise ApiError(
+                        "Passenger not found in your account.", 404
+                    )
+
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    INSERT INTO support_request (
+                        customer_user_id,
+                        booking_id,
+                        passenger_id,
+                        category,
+                        subject,
+                        description
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s)
+                    RETURNING support_request_id, status, created_at
+                    """,
+                    (
+                        customer_user_id,
+                        booking_id,
+                        passenger_id,
+                        category,
+                        subject,
+                        description,
+                    ),
+                )
+                new_request = cur.fetchone()
+
+                cur.execute(
+                    """
+                    INSERT INTO support_message (
+                        support_request_id,
+                        sender_user_id,
+                        sender_role,
+                        message
+                    )
+                    VALUES (%s, %s, 'customer', %s)
+                    RETURNING support_message_id
+                    """,
+                    (
+                        new_request[0],
+                        customer_user_id,
+                        description,
+                    ),
+                )
+                first_message = cur.fetchone()
+
+                cur.execute(
+                    """
+                    SELECT user_id
+                    FROM app_user
+                    WHERE role = 'admin'
+                      AND is_active = TRUE
+                    """
+                )
+                admin_recipients = cur.fetchall()
+
+                for (recipient_id,) in admin_recipients:
+                    cur.execute(
+                        """
+                        INSERT INTO notification (
+                            recipient_user_id,
+                            notification_type,
+                            support_message_id
+                        )
+                        VALUES (%s, 'support_request', %s)
+                        """,
+                        (recipient_id, first_message[0]),
+                    )
+
+        return jsonify({
+            "message": "Support request created successfully.",
+            "support_request_id": new_request[0],
+            "status": new_request[1],
+            "created_at": new_request[2].isoformat(),
+        }), 201
+
+    @app.get("/api/support/requests/<int:support_request_id>")
+    @auth_required()
+    def customer_get_support_request(support_request_id):
+        customer_user_id = g.current_user["user_id"]
+
+        with db.get_db() as conn:
+            support_request = db.fetch_one(
+                conn,
+                """
+                SELECT
+                    support_request_id,
+                    category,
+                    subject,
+                    description,
+                    status,
+                    booking_id,
+                    passenger_id,
+                    assigned_admin_id,
+                    created_at,
+                    updated_at
+                FROM support_request
+                WHERE support_request_id = %s
+                  AND customer_user_id = %s
+                """,
+                (support_request_id, customer_user_id),
+            )
+
+            if not support_request:
+                raise ApiError("Support request not found.", 404)
+
+            messages = db.fetch_all(
+                conn,
+                """
+                SELECT
+                    sm.support_message_id,
+                    sm.sender_user_id,
+                    sm.sender_role,
+                    u.username AS sender_username,
+                    sm.message,
+                    sm.created_at
+                FROM support_message sm
+                JOIN app_user u
+                  ON u.user_id = sm.sender_user_id
+                WHERE sm.support_request_id = %s
+                ORDER BY sm.created_at ASC, sm.support_message_id ASC
+                """,
+                (support_request_id,),
+            )
+
+        return jsonify({
+            "request": support_request,
+            "messages": messages,
+        })
+
+    @app.post("/api/support/requests/<int:support_request_id>/messages")
+    @auth_required()
+    def customer_reply_to_support_request(support_request_id):
+        data = _json_object()
+        message = _required_text(
+            data, "message", max_length=5000
+        )
+        customer_user_id = g.current_user["user_id"]
+
+        with db.get_db() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT support_request_id, status
+                    FROM support_request
+                    WHERE support_request_id = %s
+                      AND customer_user_id = %s
+                    FOR UPDATE
+                    """,
+                    (support_request_id, customer_user_id),
+                )
+                support_request = cur.fetchone()
+
+                if not support_request:
+                    raise ApiError("Support request not found.", 404)
+
+                if support_request[1] == "closed":
+                    raise ApiError(
+                        "This support request is closed and cannot receive new replies.",
+                        409,
+                    )
+
+                cur.execute(
+                    """
+                    INSERT INTO support_message (
+                        support_request_id,
+                        sender_user_id,
+                        sender_role,
+                        message
+                    )
+                    VALUES (%s, %s, 'customer', %s)
+                    RETURNING support_message_id, created_at
+                    """,
+                    (
+                        support_request_id,
+                        customer_user_id,
+                        message,
+                    ),
+                )
+                new_message = cur.fetchone()
+
+                cur.execute(
+                    """
+                    UPDATE support_request
+                    SET updated_at = CURRENT_TIMESTAMP
+                    WHERE support_request_id = %s
+                    """,
+                    (support_request_id,),
+                )
+
+                cur.execute(
+                    """
+                    SELECT user_id
+                    FROM app_user
+                    WHERE role = 'admin'
+                      AND is_active = TRUE
+                    """
+                )
+                admin_recipients = cur.fetchall()
+
+                for (recipient_id,) in admin_recipients:
+                    cur.execute(
+                        """
+                        INSERT INTO notification (
+                            recipient_user_id,
+                            notification_type,
+                            support_message_id
+                        )
+                        VALUES (%s, 'customer_reply', %s)
+                        """,
+                        (recipient_id, new_message[0]),
+                    )
+
+        return jsonify({
+            "message": "Reply sent successfully.",
+            "support_message_id": new_message[0],
+            "created_at": new_message[1].isoformat(),
+        }), 201
+
+    # ============================================================
+    # ADMINISTRATOR HELP & SUPPORT
+    # ============================================================
+
+    @app.get("/api/admin/support/administrators")
+    @auth_required(admin=True)
+    def admin_list_support_administrators():
+        with db.get_db() as conn:
+            administrators = db.fetch_all(
+                conn,
+                """
+                SELECT user_id, username
+                FROM app_user
+                WHERE role = 'admin'
+                  AND is_active = TRUE
+                ORDER BY username ASC
+                """,
+            )
+
+        return jsonify({"administrators": administrators})
+
+    @app.get("/api/admin/support/requests")
+    @auth_required(admin=True)
+    def admin_list_support_requests():
+        with db.get_db() as conn:
+            requests_list = db.fetch_all(
+                conn,
+                """
+                SELECT
+                    sr.support_request_id,
+                    sr.customer_user_id,
+                    customer.username AS customer_username,
+                    customer.email AS customer_email,
+                    sr.category,
+                    sr.subject,
+                    sr.description,
+                    sr.status,
+                    sr.booking_id,
+                    sr.passenger_id,
+                    sr.assigned_admin_id,
+                    assigned_admin.username AS assigned_admin_username,
+                    sr.created_at,
+                    sr.updated_at
+                FROM support_request sr
+                JOIN app_user customer
+                  ON customer.user_id = sr.customer_user_id
+                LEFT JOIN app_user assigned_admin
+                  ON assigned_admin.user_id = sr.assigned_admin_id
+                ORDER BY
+                    CASE sr.status
+                        WHEN 'open' THEN 1
+                        WHEN 'in_progress' THEN 2
+                        WHEN 'resolved' THEN 3
+                        WHEN 'closed' THEN 4
+                        ELSE 5
+                    END,
+                    sr.updated_at DESC,
+                    sr.support_request_id DESC
+                """,
+            )
+
+        return jsonify({"requests": requests_list})
+
+    @app.get("/api/admin/support/requests/<int:support_request_id>")
+    @auth_required(admin=True)
+    def admin_get_support_request(support_request_id):
+        with db.get_db() as conn:
+            support_request = db.fetch_one(
+                conn,
+                """
+                SELECT
+                    sr.support_request_id,
+                    sr.customer_user_id,
+                    customer.username AS customer_username,
+                    customer.email AS customer_email,
+                    sr.category,
+                    sr.subject,
+                    sr.description,
+                    sr.status,
+                    sr.booking_id,
+                    sr.passenger_id,
+                    sr.assigned_admin_id,
+                    assigned_admin.username AS assigned_admin_username,
+                    sr.created_at,
+                    sr.updated_at
+                FROM support_request sr
+                JOIN app_user customer
+                  ON customer.user_id = sr.customer_user_id
+                LEFT JOIN app_user assigned_admin
+                  ON assigned_admin.user_id = sr.assigned_admin_id
+                WHERE sr.support_request_id = %s
+                """,
+                (support_request_id,),
+            )
+
+            if not support_request:
+                raise ApiError("Support request not found.", 404)
+
+            messages = db.fetch_all(
+                conn,
+                """
+                SELECT
+                    sm.support_message_id,
+                    sm.sender_user_id,
+                    sm.sender_role,
+                    u.username AS sender_username,
+                    sm.message,
+                    sm.created_at
+                FROM support_message sm
+                JOIN app_user u
+                  ON u.user_id = sm.sender_user_id
+                WHERE sm.support_request_id = %s
+                ORDER BY sm.created_at ASC, sm.support_message_id ASC
+                """,
+                (support_request_id,),
+            )
+
+        return jsonify({
+            "request": support_request,
+            "messages": messages,
+        })
+
+    @app.patch("/api/admin/support/requests/<int:support_request_id>")
+    @auth_required(admin=True)
+    def admin_update_support_request(support_request_id):
+        data = _json_object()
+
+        allowed_statuses = {
+            "open", "in_progress", "resolved", "closed",
+        }
+
+        status = None
+        assigned_admin_id = None
+        update_status = "status" in data
+        update_assignee = "assigned_admin_id" in data
+
+        if not update_status and not update_assignee:
+            raise ApiError(
+                "Provide a status or assigned_admin_id to update.",
+                400,
+            )
+
+        if update_status:
+            status = _required_text(
+                data, "status", max_length=20
+            ).lower()
+
+            if status not in allowed_statuses:
+                raise ApiError("Invalid support request status.", 400)
+
+        if update_assignee and data["assigned_admin_id"] is not None:
+            assigned_admin_id = _positive_int(
+                data, "assigned_admin_id"
+            )
+
+        with db.get_db() as conn:
+            if update_assignee and assigned_admin_id is not None:
+                admin_user = db.fetch_one(
+                    conn,
+                    """
+                    SELECT user_id
+                    FROM app_user
+                    WHERE user_id = %s
+                      AND role = 'admin'
+                      AND is_active = TRUE
+                    """,
+                    (assigned_admin_id,),
+                )
+
+                if not admin_user:
+                    raise ApiError(
+                        "Active administrator not found.",
+                        404,
+                    )
+
+            current_request = db.fetch_one(
+                conn,
+                """
+                SELECT support_request_id
+                FROM support_request
+                WHERE support_request_id = %s
+                """,
+                (support_request_id,),
+            )
+
+            if not current_request:
+                raise ApiError("Support request not found.", 404)
+
+            updated_request = db.fetch_one(
+                conn,
+                """
+                UPDATE support_request
+                SET
+                    status = CASE
+                        WHEN %s THEN %s
+                        ELSE status
+                    END,
+                    assigned_admin_id = CASE
+                        WHEN %s THEN %s
+                        ELSE assigned_admin_id
+                    END,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE support_request_id = %s
+                RETURNING
+                    support_request_id,
+                    status,
+                    assigned_admin_id,
+                    updated_at
+                """,
+                (
+                    update_status,
+                    status,
+                    update_assignee,
+                    assigned_admin_id,
+                    support_request_id,
+                ),
+            )
+
+        return jsonify({
+            "message": "Support request updated successfully.",
+            "request": updated_request,
+        })
+
+    @app.post("/api/admin/support/requests/<int:support_request_id>/messages")
+    @auth_required(admin=True)
+    def admin_reply_to_support_request(support_request_id):
+        data = _json_object()
+        message = _required_text(
+            data, "message", max_length=5000
+        )
+
+        admin_user_id = g.current_user["user_id"]
+
+        with db.get_db() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT support_request_id, customer_user_id, status
+                    FROM support_request
+                    WHERE support_request_id = %s
+                    FOR UPDATE
+                    """,
+                    (support_request_id,),
+                )
+                support_request = cur.fetchone()
+
+                if not support_request:
+                    raise ApiError("Support request not found.", 404)
+
+                if support_request[2] == "closed":
+                    raise ApiError(
+                        "This support request is closed. Reopen it before replying.",
+                        409,
+                    )
+
+                cur.execute(
+                    """
+                    INSERT INTO support_message (
+                        support_request_id,
+                        sender_user_id,
+                        sender_role,
+                        message
+                    )
+                    VALUES (%s, %s, 'admin', %s)
+                    RETURNING support_message_id, created_at
+                    """,
+                    (
+                        support_request_id,
+                        admin_user_id,
+                        message,
+                    ),
+                )
+                new_message = cur.fetchone()
+
+                cur.execute(
+                    """
+                    UPDATE support_request
+                    SET updated_at = CURRENT_TIMESTAMP
+                    WHERE support_request_id = %s
+                    """,
+                    (support_request_id,),
+                )
+
+                cur.execute(
+                    """
+                    INSERT INTO notification (
+                        recipient_user_id,
+                        notification_type,
+                        support_message_id
+                    )
+                    VALUES (%s, 'support_reply', %s)
+                    """,
+                    (
+                        support_request[1],
+                        new_message[0],
+                    ),
+                )
+
+        return jsonify({
+            "message": "Administrator reply sent successfully.",
+            "support_message_id": new_message[0],
+            "created_at": new_message[1].isoformat(),
+        }), 201
+
+    # ============================================================
+    # PRIVATE ADMINISTRATOR MESSAGING
+    # ============================================================
+
+    @app.post("/api/admin/messages/conversations")
+    @auth_required(admin=True)
+    def admin_create_conversation():
+        data = _json_object()
+
+        conversation_type = _required_text(
+            data, "conversation_type", max_length=12
+        ).lower()
+
+        if conversation_type not in {"one_to_one", "group"}:
+            raise ApiError("Invalid conversation type.", 400)
+
+        title = data.get("title")
+
+        if title is not None:
+            if not isinstance(title, str):
+                raise ApiError("Conversation title must be text.", 400)
+
+            title = title.strip()
+
+            if not title or len(title) > 120:
+                raise ApiError(
+                    "Conversation title must be 1 to 120 characters.",
+                    400,
+                )
+
+        admin_user_id = g.current_user["user_id"]
+        participant_ids = data.get("participant_ids", [])
+
+        if not isinstance(participant_ids, list):
+            raise ApiError(
+                "participant_ids must be a list.", 400
+            )
+
+        if len(participant_ids) > 3:
+            raise ApiError(
+                "A conversation can contain at most four administrators.",
+                400,
+            )
+
+        parsed_ids = []
+
+        for participant_id in participant_ids:
+            if isinstance(participant_id, bool):
+                raise ApiError("Invalid participant ID.", 400)
+
+            if isinstance(participant_id, int):
+                parsed_id = participant_id
+            elif (
+                isinstance(participant_id, str)
+                and re.fullmatch(r"[0-9]+", participant_id.strip())
+            ):
+                parsed_id = int(participant_id.strip())
+            else:
+                raise ApiError("Invalid participant ID.", 400)
+
+            if parsed_id <= 0:
+                raise ApiError("Invalid participant ID.", 400)
+
+            parsed_ids.append(parsed_id)
+
+        if len(parsed_ids) != len(set(parsed_ids)):
+            raise ApiError(
+                "Duplicate participants are not allowed.", 400
+            )
+
+        if admin_user_id in parsed_ids:
+            raise ApiError(
+                "You are already included in this conversation.", 400
+            )
+
+        all_member_ids = [admin_user_id] + parsed_ids
+
+        if conversation_type == "one_to_one":
+            if len(all_member_ids) != 2:
+                raise ApiError(
+                    "A one-to-one conversation requires exactly two administrators.",
+                    400,
+                )
+            title = None
+
+        if conversation_type == "group" and len(all_member_ids) < 2:
+            raise ApiError(
+                "A group requires at least two administrators.",
+                400,
+            )
+
+        with db.get_db() as conn:
+            active_admins = db.fetch_all(
+                conn,
+                """
+                SELECT user_id
+                FROM app_user
+                WHERE user_id = ANY(%s)
+                  AND role = 'admin'
+                  AND is_active = TRUE
+                """,
+                (all_member_ids,),
+            )
+
+            valid_ids = {row["user_id"] for row in active_admins}
+
+            if valid_ids != set(all_member_ids):
+                raise ApiError(
+                    "One or more participants are not active administrators.",
+                    400,
+                )
+
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    INSERT INTO admin_conversation (
+                        conversation_type,
+                        title,
+                        created_by_admin_id
+                    )
+                    VALUES (%s, %s, %s)
+                    RETURNING admin_conversation_id, created_at
+                    """,
+                    (
+                        conversation_type,
+                        title,
+                        admin_user_id,
+                    ),
+                )
+
+                conversation = cur.fetchone()
+                conversation_id = conversation[0]
+
+                for member_id in all_member_ids:
+                    cur.execute(
+                        """
+                        INSERT INTO admin_conversation_member (
+                            admin_conversation_id,
+                            admin_user_id
+                        )
+                        VALUES (%s, %s)
+                        """,
+                        (conversation_id, member_id),
+                    )
+
+        return jsonify({
+            "message": "Administrator conversation created successfully.",
+            "conversation_id": conversation_id,
+            "conversation_type": conversation_type,
+            "title": title,
+            "member_ids": all_member_ids,
+            "created_at": conversation[1].isoformat(),
+        }), 201
+
+    @app.get("/api/admin/messages/conversations")
+    @auth_required(admin=True)
+    def admin_list_conversations():
+        admin_user_id = g.current_user["user_id"]
+
+        with db.get_db() as conn:
+            conversations = db.fetch_all(
+                conn,
+                """
+                SELECT
+                    c.admin_conversation_id,
+                    c.conversation_type,
+                    c.title,
+                    c.created_by_admin_id,
+                    c.created_at,
+                    c.updated_at,
+
+                    COALESCE(
+                        (
+                            SELECT json_agg(
+                                json_build_object(
+                                    'user_id', u.user_id,
+                                    'username', u.username
+                                )
+                                ORDER BY u.username
+                            )
+                            FROM admin_conversation_member cm
+                            JOIN app_user u
+                              ON u.user_id = cm.admin_user_id
+                            WHERE cm.admin_conversation_id =
+                                  c.admin_conversation_id
+                        ),
+                        '[]'::json
+                    ) AS members,
+
+                    (
+                        SELECT json_build_object(
+                            'admin_message_id', m.admin_message_id,
+                            'sender_admin_id', m.sender_admin_id,
+                            'message', m.message,
+                            'created_at', m.created_at
+                        )
+                        FROM admin_message m
+                        WHERE m.admin_conversation_id =
+                              c.admin_conversation_id
+                        ORDER BY m.created_at DESC,
+                                 m.admin_message_id DESC
+                        LIMIT 1
+                    ) AS last_message,
+
+                    (
+                        SELECT COUNT(*)::integer
+                        FROM admin_message m
+                        WHERE m.admin_conversation_id =
+                              c.admin_conversation_id
+                          AND m.sender_admin_id <> %s
+                          AND m.created_at >
+                              COALESCE(
+                                  mine.last_read_at,
+                                  '-infinity'::timestamptz
+                              )
+                    ) AS unread_count
+
+                FROM admin_conversation c
+                JOIN admin_conversation_member mine
+                  ON mine.admin_conversation_id =
+                     c.admin_conversation_id
+                 AND mine.admin_user_id = %s
+
+                ORDER BY c.updated_at DESC,
+                         c.admin_conversation_id DESC
+                """,
+                (admin_user_id, admin_user_id),
+            )
+
+        return jsonify({
+            "conversations": conversations,
+            "count": len(conversations),
+        })
+
+    @app.get("/api/admin/messages/conversations/<int:conversation_id>")
+    @auth_required(admin=True)
+    def admin_get_conversation(conversation_id):
+        admin_user_id = g.current_user["user_id"]
+
+        with db.get_db() as conn:
+            membership = db.fetch_one(
+                conn,
+                """
+                SELECT 1
+                FROM admin_conversation_member
+                WHERE admin_conversation_id = %s
+                  AND admin_user_id = %s
+                """,
+                (conversation_id, admin_user_id),
+            )
+
+            if not membership:
+                raise ApiError(
+                    "Conversation not found or access denied.",
+                    404,
+                )
+
+            conversation = db.fetch_one(
+                conn,
+                """
+                SELECT
+                    admin_conversation_id,
+                    conversation_type,
+                    title,
+                    created_by_admin_id,
+                    created_at,
+                    updated_at
+                FROM admin_conversation
+                WHERE admin_conversation_id = %s
+                """,
+                (conversation_id,),
+            )
+
+            members = db.fetch_all(
+                conn,
+                """
+                SELECT
+                    u.user_id,
+                    u.username,
+                    cm.joined_at,
+                    cm.last_read_at
+                FROM admin_conversation_member cm
+                JOIN app_user u
+                  ON u.user_id = cm.admin_user_id
+                WHERE cm.admin_conversation_id = %s
+                ORDER BY u.username
+                """,
+                (conversation_id,),
+            )
+
+            messages = db.fetch_all(
+                conn,
+                """
+                SELECT
+                    m.admin_message_id,
+                    m.sender_admin_id,
+                    u.username AS sender_username,
+                    m.message,
+                    m.created_at
+                FROM admin_message m
+                JOIN app_user u
+                  ON u.user_id = m.sender_admin_id
+                WHERE m.admin_conversation_id = %s
+                ORDER BY m.created_at, m.admin_message_id
+                """,
+                (conversation_id,),
+            )
+
+        return jsonify({
+            "conversation": conversation,
+            "members": members,
+            "messages": messages,
+            "message_count": len(messages),
+        })
+
+    @app.post("/api/admin/messages/conversations/<int:conversation_id>/messages")
+    @auth_required(admin=True)
+    def admin_send_message(conversation_id):
+        data = _json_object()
+        message = _required_text(
+            data, "message", max_length=5000
+        )
+
+        admin_user_id = g.current_user["user_id"]
+
+        with db.get_db() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT 1
+                    FROM admin_conversation_member
+                    WHERE admin_conversation_id = %s
+                      AND admin_user_id = %s
+                    FOR UPDATE
+                    """,
+                    (conversation_id, admin_user_id),
+                )
+
+                membership = cur.fetchone()
+
+                if not membership:
+                    raise ApiError(
+                        "Conversation not found or access denied.",
+                        404,
+                    )
+
+                cur.execute(
+                    """
+                    INSERT INTO admin_message (
+                        admin_conversation_id,
+                        sender_admin_id,
+                        message
+                    )
+                    VALUES (%s, %s, %s)
+                    RETURNING admin_message_id, created_at
+                    """,
+                    (
+                        conversation_id,
+                        admin_user_id,
+                        message,
+                    ),
+                )
+
+                new_message = cur.fetchone()
+
+                cur.execute(
+                    """
+                    UPDATE admin_conversation
+                    SET updated_at = CURRENT_TIMESTAMP
+                    WHERE admin_conversation_id = %s
+                    """,
+                    (conversation_id,),
+                )
+
+                cur.execute(
+                    """
+                    INSERT INTO notification (
+                        recipient_user_id,
+                        notification_type,
+                        admin_message_id
+                    )
+                    SELECT
+                        admin_user_id,
+                        'admin_message',
+                        %s
+                    FROM admin_conversation_member
+                    WHERE admin_conversation_id = %s
+                      AND admin_user_id <> %s
+                    """,
+                    (
+                        new_message[0],
+                        conversation_id,
+                        admin_user_id,
+                    ),
+                )
+
+        return jsonify({
+            "message": "Administrator message sent successfully.",
+            "admin_message_id": new_message[0],
+            "created_at": new_message[1].isoformat(),
+        }), 201
+
+    @app.patch("/api/admin/messages/conversations/<int:conversation_id>/read")
+    @auth_required(admin=True)
+    def admin_mark_conversation_read(conversation_id):
+        admin_user_id = g.current_user["user_id"]
+
+        with db.get_db() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    UPDATE admin_conversation_member
+                    SET last_read_at = CURRENT_TIMESTAMP
+                    WHERE admin_conversation_id = %s
+                      AND admin_user_id = %s
+                    RETURNING last_read_at
+                    """,
+                    (conversation_id, admin_user_id),
+                )
+
+                membership = cur.fetchone()
+
+                if not membership:
+                    raise ApiError(
+                        "Conversation not found or access denied.",
+                        404,
+                    )
+
+                cur.execute(
+                    """
+                    UPDATE notification n
+                    SET read_at = CURRENT_TIMESTAMP
+                    FROM admin_message m
+                    WHERE n.admin_message_id = m.admin_message_id
+                      AND n.recipient_user_id = %s
+                      AND n.notification_type = 'admin_message'
+                      AND n.read_at IS NULL
+                      AND m.admin_conversation_id = %s
+                    """,
+                    (admin_user_id, conversation_id),
+                )
+
+        return jsonify({
+            "message": "Conversation marked as read.",
+            "last_read_at": membership[0].isoformat(),
+        })
+
+    # ============================================================
+    # USER NOTIFICATIONS
+    # ============================================================
+
+    @app.get("/api/notifications")
+    @auth_required()
+    def list_notifications():
+        user_id = g.current_user["user_id"]
+
+        with db.get_db() as conn:
+            notifications = db.fetch_all(
+                conn,
+                """
+                SELECT
+                    n.notification_id,
+                    n.notification_type,
+                    n.support_message_id,
+                    n.admin_message_id,
+                    sr.support_request_id,
+                    sr.subject AS support_subject,
+                    ac.admin_conversation_id,
+                    ac.title AS admin_conversation_title,
+                    sm.sender_user_id,
+                    sm.sender_role,
+                    am.sender_admin_id,
+                    COALESCE(sm.message, am.message) AS message_preview,
+                    n.created_at,
+                    n.read_at
+                FROM notification n
+                LEFT JOIN support_message sm
+                    ON sm.support_message_id = n.support_message_id
+                LEFT JOIN support_request sr
+                    ON sr.support_request_id = sm.support_request_id
+                LEFT JOIN admin_message am
+                    ON am.admin_message_id = n.admin_message_id
+                LEFT JOIN admin_conversation ac
+                    ON ac.admin_conversation_id = am.admin_conversation_id
+                WHERE n.recipient_user_id = %s
+                ORDER BY n.created_at DESC, n.notification_id DESC
+                LIMIT 100
+                """,
+                (user_id,),
+            )
+
+            unread_count = db.fetch_one(
+                conn,
+                """
+                SELECT COUNT(*) AS unread_count
+                FROM notification
+                WHERE recipient_user_id = %s
+                  AND read_at IS NULL
+                """,
+                (user_id,),
+            )
+
+        return jsonify({
+            "notifications": notifications,
+            "unread_count": unread_count["unread_count"],
+        })
+
+    @app.patch("/api/notifications/<int:notification_id>/read")
+    @auth_required()
+    def mark_notification_read(notification_id):
+        user_id = g.current_user["user_id"]
+
+        with db.get_db() as conn:
+            notification = db.fetch_one(
+                conn,
+                """
+                UPDATE notification
+                SET read_at = COALESCE(read_at, CURRENT_TIMESTAMP)
+                WHERE notification_id = %s
+                  AND recipient_user_id = %s
+                RETURNING notification_id, read_at
+                """,
+                (notification_id, user_id),
+            )
+
+            if not notification:
+                raise ApiError("Notification not found.", 404)
+
+        return jsonify({
+            "message": "Notification marked as read.",
+            "notification": notification,
+        })
+
     return app
-
-

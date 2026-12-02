@@ -1,0 +1,85 @@
+{% extends "customer_base.html" %}
+
+{% block title %}My Bookings - SkyReserve{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='bookings.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="section customer-page-heading bookings-heading">
+  <span class="section-kicker">YOUR TRAVEL</span>
+  <h1>My Bookings</h1>
+  <p>View your reservations, check flight details, and keep track of your journeys.</p>
+</section>
+
+<section class="bookings-summary" aria-label="Booking summary">
+  <article class="booking-summary-card glass">
+    <span class="booking-summary-label">Total Bookings</span>
+    <strong id="totalBookings">—</strong>
+    <span class="booking-summary-caption">All your reservations</span>
+  </article>
+
+  <article class="booking-summary-card glass">
+    <span class="booking-summary-label">Confirmed</span>
+    <strong id="confirmedBookings">—</strong>
+    <span class="booking-summary-caption">Active reservations</span>
+  </article>
+
+  <article class="booking-summary-card glass">
+    <span class="booking-summary-label">Cancelled</span>
+    <strong id="cancelledBookings">—</strong>
+    <span class="booking-summary-caption">Cancelled reservations</span>
+  </article>
+</section>
+
+<section class="section bookings-section">
+  <div class="section-title bookings-section-title">
+    <div>
+      <span class="section-kicker">RESERVATION HISTORY</span>
+      <h2>Your trips</h2>
+    </div>
+    <a class="primary-btn bookings-find-flights" href="/customer/flights">
+      <span>Find Flights</span><span>→</span>
+    </a>
+  </div>
+
+  <div id="bookingsResult" hidden></div>
+  <div id="bookingsList" class="bookings-list" aria-live="polite">
+    <div class="bookings-message glass">
+      <span class="section-kicker">PLEASE WAIT</span>
+      <h3>Loading your bookings...</h3>
+      <p>Your reservation information will appear here.</p>
+    </div>
+  </div>
+</section>
+
+<div class="booking-details-backdrop" id="bookingDetailsModal" aria-hidden="true">
+  <section class="booking-details-modal glass" role="dialog" aria-modal="true" aria-labelledby="bookingDetailsTitle">
+    <button class="booking-details-close" id="closeBookingDetails" type="button" aria-label="Close details">×</button>
+
+    <div class="booking-details-heading">
+      <span class="section-kicker">RESERVATION DETAILS</span>
+      <h2 id="bookingDetailsTitle">Booking Details</h2>
+      <p id="bookingDetailsReference"></p>
+    </div>
+
+    <div id="bookingDetailsContent">
+      <p class="booking-details-loading">Loading booking details...</p>
+    </div>
+
+    <div class="booking-details-actions">
+      <a class="primary-btn" href="/customer/manage-booking">
+        <span>Manage Booking</span><span>→</span>
+      </a>
+      <button class="secondary-btn" id="closeBookingDetailsFooter" type="button">Close</button>
+    </div>
+  </section>
+</div>
+
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='bookings.js') }}"></script>
+{% endblock %}

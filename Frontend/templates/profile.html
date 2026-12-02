@@ -1,0 +1,165 @@
+﻿{% extends "customer_base.html" %}
+
+{% block title %}My Profile - SkyReserve{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='profile.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="section customer-page-heading profile-heading">
+  <span class="section-kicker">YOUR ACCOUNT</span>
+  <h1>My Profile</h1>
+  <p>Manage your account information, saved passengers, and security settings.</p>
+</section>
+
+<section class="profile-overview">
+  <article class="profile-card glass">
+    <div class="profile-card-heading">
+      <div>
+        <span class="section-kicker">ACCOUNT DETAILS</span>
+        <h2>Personal Information</h2>
+      </div>
+      <span class="profile-status" id="profileAccountStatus">Loading...</span>
+    </div>
+
+    <div id="profileAccountMessage" class="profile-message" aria-live="polite">
+      Loading your account information...
+    </div>
+
+    <div class="profile-account-grid" id="profileAccountDetails" hidden>
+      <div class="profile-info-item">
+        <span>Username</span>
+        <strong id="profileUsername">—</strong>
+      </div>
+      <div class="profile-info-item">
+        <span>Email Address</span>
+        <strong id="profileEmail">—</strong>
+      </div>
+      <div class="profile-info-item">
+        <span>Account Role</span>
+        <strong id="profileRole">—</strong>
+      </div>
+      <div class="profile-info-item">
+        <span>Email Verification</span>
+        <strong id="profileEmailVerified">—</strong>
+      </div>
+    </div>
+
+    <p class="profile-note">
+      Your username and email are displayed from your registered account.
+    </p>
+  </article>
+</section>
+
+<section class="section profile-section">
+  <div class="section-title profile-section-title">
+    <div>
+      <span class="section-kicker">TRAVEL INFORMATION</span>
+      <h2>Saved Passengers</h2>
+      <p>Keep passenger details ready for your future reservations.</p>
+    </div>
+    <button class="primary-btn" id="addPassengerButton" type="button">
+      <span>＋ Add Passenger</span>
+    </button>
+  </div>
+
+  <div id="passengerMessage" class="profile-message" aria-live="polite">
+    Loading your saved passengers...
+  </div>
+
+  <div id="passengerList" class="profile-passenger-list"></div>
+
+  <section class="profile-passenger-form glass" id="passengerFormPanel" hidden>
+    <div class="profile-form-heading">
+      <div>
+        <span class="section-kicker">PASSENGER DETAILS</span>
+        <h3 id="passengerFormTitle">Add Passenger</h3>
+      </div>
+      <button class="profile-close-button" id="cancelPassengerForm" type="button"
+              aria-label="Close passenger form">×</button>
+    </div>
+
+    <form id="passengerForm">
+      <input type="hidden" id="passengerId">
+
+      <div class="profile-form-grid">
+        <label class="profile-field">
+          <span>First Name</span>
+          <input id="passengerFirstName" name="first_name" type="text"
+                 maxlength="50" autocomplete="given-name" required>
+        </label>
+
+        <label class="profile-field">
+          <span>Last Name</span>
+          <input id="passengerLastName" name="last_name" type="text"
+                 maxlength="50" autocomplete="family-name" required>
+        </label>
+
+        <label class="profile-field">
+          <span>Email Address</span>
+          <input id="passengerEmail" name="email" type="email"
+                 maxlength="254" autocomplete="email">
+        </label>
+
+        <label class="profile-field">
+          <span>Phone Number</span>
+          <input id="passengerPhone" name="phone" type="tel"
+                 maxlength="25" autocomplete="tel">
+        </label>
+
+        <label class="profile-field">
+          <span>Passport Number</span>
+          <input id="passengerPassport" name="passport_no" type="text"
+                 minlength="4" maxlength="32" required>
+        </label>
+
+        <label class="profile-field">
+          <span>Date of Birth</span>
+          <input id="passengerDateOfBirth" name="date_of_birth"
+                 type="date" required>
+        </label>
+      </div>
+
+      <p class="profile-form-notice" id="passengerIdentityNotice">
+        Enter the passenger's details exactly as they appear on their travel documents.
+      </p>
+
+      <div class="profile-form-actions">
+        <button class="primary-btn" id="savePassengerButton" type="submit">
+          <span>Save Passenger</span>
+        </button>
+        <button class="secondary-btn" id="cancelPassengerFormFooter" type="button">
+          Cancel
+        </button>
+      </div>
+    </form>
+  </section>
+</section>
+
+<section class="section profile-section">
+  <article class="profile-card glass profile-security-card">
+    <div>
+      <span class="section-kicker">ACCOUNT PROTECTION</span>
+      <h2>Security Settings</h2>
+      <p>Keep your SkyReserve account secure by using a strong, unique password.</p>
+    </div>
+
+    <div class="profile-security-actions">
+      <div>
+        <strong>Password assistance</strong>
+        <p>Use the password recovery process if you need to reset your password.</p>
+      </div>
+      <button class="secondary-btn" id="profilePasswordHelp" type="button">
+        Password Help
+      </button>
+    </div>
+  </article>
+</section>
+
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='profile.js') }}"></script>
+{% endblock %}
