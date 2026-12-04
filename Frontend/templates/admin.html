@@ -2,9 +2,9 @@
 
 {% block page_title %}Administrator Dashboard | SkyReserve{% endblock %}
 
-{% block page_scripts %}
-<script src="{{ url_for('static', filename='admin-recovery.js') }}"></script>
+{% block page_styles %}<link rel="stylesheet" href="{{ url_for('static', filename='recovery-admin.css') }}">
 {% endblock %}
+
 
 {% block content %}
 <section class="admin-page">
@@ -328,4 +328,8 @@
     </div>
 
 </section>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='admin-recovery.js') }}"></script>
 {% endblock %}
