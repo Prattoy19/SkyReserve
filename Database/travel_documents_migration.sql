@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS visa_verification (
  visa_verification_id BIGSERIAL PRIMARY KEY,
  booking_id BIGINT NOT NULL UNIQUE REFERENCES booking(booking_id) ON DELETE CASCADE,
  ticket_id BIGINT NOT NULL UNIQUE REFERENCES ticket(ticket_id) ON DELETE CASCADE,
- status VARCHAR(24) NOT NULL CHECK (status IN ('valid','exempt','expired','not_yet_valid','destination_mismatch','review_required')),
+ status VARCHAR(24) NOT NULL CHECK (status IN ('valid','exempt','expired','not_yet_valid','destination_mismatch','review_required','manual_approved','manual_rejected')),
  visa_valid_from DATE, visa_valid_until DATE,
  target_country VARCHAR(80) NOT NULL, detected_country VARCHAR(80),
  notes VARCHAR(500) NOT NULL DEFAULT '',
