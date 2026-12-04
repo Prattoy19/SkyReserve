@@ -7,6 +7,7 @@ import re
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
+from sklearn.metrics.pairwise import cosine_similarity
 
 FAQ = {
  "booking": {
@@ -108,17 +109,21 @@ _X=_VECTOR.fit_transform(TRAINING_TEXTS)
 _MODEL=LogisticRegression(max_iter=500,random_state=17)
 _MODEL.fit(_X,TRAINING_LABELS)
 
-def answer_question(question,threshold=0.36):
+def answer_question(question,threshold=0.28):
  q=re.sub(r"\s+"," ",str(question).strip().lower())
  if q in {"hi","hello","hey","good morning","good afternoon"}:
   intent="greeting";confidence=1.0
  else:
-  probabilities=_MODEL.predict_proba(_VECTOR.transform([q]))[0]
+  query_vector=_VECTOR.transform([q])
+  probabilities=_MODEL.predict_proba(query_vector)[0]
   index=int(probabilities.argmax())
   intent=_MODEL.classes_[index]
   confidence=float(probabilities[index])
- if confidence<threshold:
-  return {"intent":"unresolved","confidence":round(confidence,3),"needs_support":True,
-   "answer":"I could not confidently match that question to the SkyReserve help topics. I do not want to guess. Please open Help & Support to submit your question to the team."}
+  # The classifier is paired with nearest-example similarity so common
+  # questions with low softmax confidence can still be answered safely.
+  similarity=float(cosine_similarity(query_vector,_X).max())
+  if similarity<threshold:
+   return {"intent":"unresolved","confidence":round(similarity,3),"needs_support":True,
+    "answer":"I could not confidently match that question to the SkyReserve help topics. I do not want to guess. Please open Help & Support to submit your question to the team."}
  return {"intent":intent,"confidence":round(confidence,3),"needs_support":intent=="support",
   "answer":FAQ[intent]["answer"]}
