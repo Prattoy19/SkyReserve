@@ -43,7 +43,7 @@ FAQ = {
   ],
  },
  "visa": {
-  "answer":"The optional demo visa check uses local OCR to read a printed validity date and destination-country text. It can return valid, expired, destination mismatch, or manual review. It is not an official immigration decision and does not replace government or airline document checks. If uncertain, contact Support and consult the destination government.",
+  "answer":"The optional demo visa check uses local OCR to read a printed validity date and destination-country text. It can return valid, expired, destination mismatch, or manual review. It is not an official immigration decision and does not replace government or airline document checks. Use only a fictional demo visa, never a real passport or visa in a public demo. If uncertain, contact Support and consult the destination government.",
   "examples":[
    "How does visa verification work?","Can I upload my visa?","Does the system check visa expiry?",
    "Will you compare my visa destination with my ticket?","My visa is expired what happens?",
