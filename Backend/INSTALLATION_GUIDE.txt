@@ -162,13 +162,14 @@ Apply the feature migrations in this exact order:
     & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\notification_center_migration.sql
 
     & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\notification_customer_reply_migration.sql
+    & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\flight_disruption_recovery_migration.sql
 
     & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\owner_security_migration.sql
 
 Important:
 - Run schema.sql before the migrations.
 - Use support_migration_v2.sql, not the older support_migration.sql.
-- Keep the migration order shown above.
+- Keep the migration order shown above; flight_disruption_recovery_migration.sql must run after both notification migrations.
 - Always use -v ON_ERROR_STOP=1.
 - If a command reports an error, stop and resolve it before
   continuing with later migrations.
