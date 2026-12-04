@@ -69,5 +69,11 @@
     if (event.target.closest('#retryFlightRecoveryAdmin')) load();
   });
   refresh?.addEventListener('click', load);
+  document.addEventListener('skyreserve:signed-in', load);
+  document.addEventListener('skyreserve:signed-out', () => {
+    status.textContent = 'Sign in with an administrator account to view flight recovery incidents.';
+    list.innerHTML = '';
+    detail.innerHTML = '';
+  });
   load();
 })();
