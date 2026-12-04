@@ -200,12 +200,12 @@ do not rerun schema.sql or the older migrations.
 1. Back up the database before making schema changes.
 2. From the Backend folder, apply the new migration once:
 
-    & "C:\\Program Files\\PostgreSQL\\18\\bin\\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\\Database\\flight_disruption_recovery_migration.sql
+    & "C:\Program Files\\PostgreSQL\\18\\bin\\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\\flight_disruption_recovery_migration.sql
 
 3. Re-run the updated seed to add the new alternative flights. This
    seed is designed to skip flight numbers that already exist:
 
-    & "C:\\Program Files\\PostgreSQL\\18\\bin\\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\\Database\\seed.sql
+    & "C:\Program Files\\PostgreSQL\\18\\bin\\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\\seed.sql
 
 4. Stop and restart the SkyReserve server so the new routes are loaded.
 
