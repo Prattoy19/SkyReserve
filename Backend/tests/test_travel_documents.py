@@ -1,3 +1,7 @@
+from functools import wraps
+from flask import Flask, jsonify
+
+from airline_api.travel_document_routes import register_travel_document_routes
 from datetime import date,datetime,timezone
 import pytest
 from airline_api.travel_document_service import boarding_pass_token,evaluate_visa_text,verify_boarding_pass_token
@@ -21,3 +25,23 @@ def test_signed_boarding_pass_token_rejects_tampering():
  token=boarding_pass_token(42,1790000000,secret)
  assert verify_boarding_pass_token(token,secret)==(42,1790000000)
  assert verify_boarding_pass_token(token+"0",secret) is None
+
+def test_visa_and_boarding_pass_routes_require_authentication():
+    app = Flask(__name__)
+    class ApiError(Exception):
+        def __init__(self, message, status_code=400):
+            self.message = message
+            self.status_code = status_code
+    def auth_required():
+        def decorator(function):
+            @wraps(function)
+            def wrapped(*args, **kwargs):
+                return jsonify({"error":"Authentication required."}), 401
+            return wrapped
+        return decorator
+    register_travel_document_routes(app, auth_required, ApiError)
+    client = app.test_client()
+    visa = client.post("/api/bookings/DEMOREF/visa")
+    passes = client.get("/api/bookings/DEMOREF/boarding-passes")
+    assert visa.status_code == 401
+    assert passes.status_code == 401
