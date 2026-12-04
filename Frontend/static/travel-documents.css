@@ -1,0 +1,8 @@
+.visa-demo-upload{margin:14px 0;padding:14px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.035)}
+.visa-demo-upload>label:first-child{display:grid;gap:8px;font-size:12px;color:var(--muted,#aab5c5)}
+.visa-demo-upload input[type=file]{width:100%;max-width:100%;font-size:12px;color:#e8edf5}
+.visa-exempt-choice{display:flex!important;align-items:flex-start;gap:9px;margin-top:12px;font-size:12px;line-height:1.45;color:#e7ebf2}
+.visa-exempt-choice input{flex:0 0 auto;margin-top:2px}
+.visa-demo-upload .seat-note{margin:10px 0 0;line-height:1.5}
+.visa-check-result{margin:10px 0;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.06);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.boarding-pass-link{display:inline-flex;margin-top:12px}
