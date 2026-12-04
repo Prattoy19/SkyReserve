@@ -409,7 +409,23 @@ classification chatbot, not a generative LLM; it uses no paid external AI
 service and stores no chat history. Low-confidence questions are sent to
 Help & Support.
 
-To demonstrate the visa document check:
+To demonstrate the visa document check, use a fictional test document
+only. Do not upload a real passport or visa to a public demo/tunnel.
+
+For a simple text-PDF test, create a document in Notepad or WPS containing
+these clearly fictional lines (do not add government logos or real
+identity numbers), then save/print it as a PDF:
+
+    DEMO ONLY - NOT A REAL VISA
+    DESTINATION: UNITED KINGDOM
+    VALID FROM: 01 JAN 2025
+    EXPIRY DATE: 31 DEC 2030
+
+A future LHR booking with a departure before the expiry date should
+return a demo "valid" result. Change the destination to UNITED ARAB
+EMIRATES for an LHR booking to exercise destination mismatch, or use
+an expiry date before departure to exercise the expired result.
+
 1. Search for a future flight and choose an available seat.
 2. Enter/select the traveler.
 3. Upload a demo visa as PDF, JPG, or PNG (maximum 5 MB), or tick
@@ -427,7 +443,9 @@ To demonstrate the visa document check:
    electronic demo boarding pass.
 
 Uploaded visa bytes are processed in memory and discarded; only the
-screening result is stored. The checker does not verify document
+screening result is stored. Use only a fictional demo document, never a
+real passport or visa, especially when exposing the app through a public
+tunnel. The checker does not verify document
 authenticity, nationality-specific entry rules, transit rules, visa
 entry count, or whether a visa is legally required. Consult official
 government/airline requirements. This is not official immigration
