@@ -20,7 +20,7 @@ def _int(name, default):
 
 
 class Config:
-    MAX_CONTENT_LENGTH = 64 * 1024
+    MAX_CONTENT_LENGTH = 6 * 1024 * 1024
     APP_ENV = os.getenv("APP_ENV", "development").lower()
     DATABASE_URL = os.getenv("DATABASE_URL")
     APP_SECRET_KEY = os.getenv("APP_SECRET_KEY", "")
@@ -38,6 +38,7 @@ class Config:
     )
     MAIL_MODE = os.getenv("MAIL_MODE", "console").lower()
     MAIL_FROM = os.getenv("MAIL_FROM", "airline-demo@example.test")
+    TESSERACT_CMD = os.getenv("TESSERACT_CMD", "")
     SMTP_HOST = os.getenv("SMTP_HOST", "")
     SMTP_PORT = _int("SMTP_PORT", 587)
     SMTP_USERNAME = os.getenv("SMTP_USERNAME", "")
