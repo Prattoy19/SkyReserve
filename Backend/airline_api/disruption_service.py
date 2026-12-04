@@ -36,7 +36,7 @@ def resolve_open_disruptions(conn, flight_id, *, passenger_state="resolved"):
             )
 
 
-def create_disruption(conn, flight_id, status, admin_user_id, *, delay_minutes=60):
+def create_disruption(conn, flight_id, status, admin_user_id, *, previous_status, delay_minutes=60):
     """Create an incident and notify each customer with an active ticket."""
     if status not in ("delayed", "cancelled"):
         return None
@@ -74,7 +74,7 @@ def create_disruption(conn, flight_id, status, admin_user_id, *, delay_minutes=6
         RETURNING disruption_id
         """,
         (
-            flight_id, kind, "scheduled" if kind == "delay" else "cancelled",
+            flight_id, kind, previous_status,
             status, delay_value, message, admin_user_id,
         ),
     )
