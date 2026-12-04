@@ -96,9 +96,9 @@ def verify_boarding_pass_token(token,secret):
  if not hmac.compare_digest(expected,parts[2]): return None
  return int(parts[0]),int(parts[1])
 
-def boarding_pass_qr_data_uri(token):
+def boarding_pass_qr_data_uri(token,base_url=None):
  qr=qrcode.QRCode(version=None,error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=5,border=2)
- qr.add_data("SKYRESERVE:BOARDING_PASS:"+token); qr.make(fit=True)
+ qr.add_data((str(base_url).rstrip("/")+"/api/boarding-passes/verify/"+token) if base_url else "SKYRESERVE:BOARDING_PASS:"+token); qr.make(fit=True)
  image=qr.make_image(image_factory=SvgPathImage); stream=io.BytesIO(); image.save(stream)
  return "data:image/svg+xml;base64,"+base64.b64encode(stream.getvalue()).decode("ascii")
 
