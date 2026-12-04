@@ -1,0 +1,147 @@
+﻿SKYRESERVE - INSTALLATION GUIDE
+================================
+
+Purpose
+-------
+This guide records the steps for installing and running SkyReserve
+on a fresh Windows 11 computer using Windows PowerShell.
+
+The guide is being developed and tested on a second laptop.
+Additional sections will be added as each installation stage is verified.
+
+SECTION 1 - INSTALL THE PREREQUISITES
+=====================================
+
+1. GIT FOR WINDOWS
+------------------
+Download Git from:
+https://git-scm.com/download/win
+
+Run the installer and use the default settings.
+
+After installation, close and reopen PowerShell.
+
+Check:
+    git --version
+
+If PowerShell says that git is not recognized:
+
+A. Check whether Git exists at its usual installation path:
+
+    Test-Path "C:\Program Files\Git\cmd\git.exe"
+
+B. Test Git directly:
+
+    & "C:\Program Files\Git\cmd\git.exe" --version
+
+C. Temporarily add Git to PATH for the current PowerShell window:
+
+    $env:Path += ";C:\Program Files\Git\cmd"
+
+    git --version
+
+D. To add Git permanently to the current Windows user's PATH:
+
+    $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+    if (($userPath -split ';') -notcontains 'C:\Program Files\Git\cmd') {
+        [Environment]::SetEnvironmentVariable(
+            'Path',
+            (($userPath.TrimEnd(';') + ';C:\Program Files\Git\cmd').Trim(';')),
+            'User'
+        )
+    }
+
+Close and reopen PowerShell, then check:
+
+    git --version
+
+If Git was installed in a different folder, use its actual cmd folder.
+If Git is missing, reinstall it and select the installer option that
+allows Git to be used from the command line.
+
+2. PYTHON 3.13
+--------------
+SkyReserve uses Python 3.13.
+
+Download Python from the official website:
+https://www.python.org/downloads/
+
+Install Python 3.13 (64-bit).
+
+If using the Python Installation Manager, open PowerShell and run:
+
+    py install 3.13
+
+During configuration:
+- Enable Windows long-path support if prompted and approved.
+- The global shortcuts directory can be added to PATH if prompted.
+- Installing the latest Python runtime is not necessary; install 3.13.
+
+Close and reopen PowerShell if PATH settings were changed.
+
+Check the installation:
+
+    py -3.13 --version
+
+Expected version family:
+    Python 3.13.x
+
+3. POSTGRESQL 18
+----------------
+Download PostgreSQL for Windows from:
+https://www.postgresql.org/download/windows/
+
+Choose the interactive installer provided by EDB.
+Install PostgreSQL 18 for Windows 64-bit.
+
+Recommended installation settings:
+- Keep the default installation directory.
+- Install PostgreSQL Server.
+- Install pgAdmin 4.
+- Install Command Line Tools.
+- Use port 5432.
+- Keep the default locale.
+
+IMPORTANT:
+During installation, create a password for the PostgreSQL
+administrator account named "postgres".
+
+Keep this password private and safe. Do not put it in this guide,
+GitHub, or any source-code file.
+
+Stack Builder is optional and can be skipped.
+
+After installation, check the PostgreSQL Windows service:
+
+    Get-Service *postgres*
+
+Expected service:
+    postgresql-x64-18
+
+Expected status:
+    Running
+
+SECTION 1 - TEST RESULTS
+=======================
+Second-laptop test results:
+
+- Git: 2.56.1.windows.2 - verified.
+- Python: 3.13.17 - verified.
+- PostgreSQL: version 18 - service running.
+
+These results confirm that the three prerequisites were installed
+successfully on the test laptop.
+
+NEXT SECTIONS - TO BE COMPLETED
+===============================
+Section 2 - Clone the private GitHub repository.
+Section 3 - Prepare the Python virtual environment and dependencies.
+Section 4 - Configure PostgreSQL role and database.
+Section 5 - Apply the database SQL files in the correct order.
+Section 6 - Configure Backend\.env and application secrets.
+Section 7 - Configure the owner password.
+Section 8 - Start SkyReserve and test it in a browser.
+Section 9 - Troubleshooting and final verification.
+
+Do not assume the remaining sections are complete until they have
+been tested on the second laptop.
