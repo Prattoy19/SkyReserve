@@ -3525,6 +3525,6 @@ def create_app(test_config=None):
 
     register_disruption_routes(app, auth_required, ApiError)
     register_travel_document_routes(app, auth_required, ApiError)
-    register_chatbot_routes(app, ApiError)
+    register_chatbot_routes(app, ApiError, limiter)
 
     return app
