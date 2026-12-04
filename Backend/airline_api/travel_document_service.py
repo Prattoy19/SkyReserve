@@ -44,11 +44,19 @@ def evaluate_visa_text(text,destination_airport,departure_datetime):
   return {"status":"review_required","target_country":"Unknown","detected_country":None,"valid_from":None,"valid_until":None,"notes":"Destination airport is not mapped for the demo checker."}
  expiry=extract_labeled_date(text,(r"EXPIRY DATE",r"DATE OF EXPIRY",r"EXPIRATION DATE",r"DATE OF EXPIRATION",r"VALID UNTIL",r"VALID THRU",r"VALID THROUGH",r"VALID TO",r"EXPIRES"))
  valid_from=extract_labeled_date(text,(r"VALID FROM",r"NOT BEFORE",r"VALIDITY FROM"))
- upper=re.sub(r"\s+"," ",text.upper())
- target_found=any(re.search(r"\b"+re.escape(alias)+r"\b",upper) for alias in aliases)
+ lines=[re.sub(r"\s+"," ",line.upper()).strip() for line in text.splitlines() if line.strip()]
+ destination_text=""
+ labels=("COUNTRY OF DESTINATION","DESTINATION COUNTRY","DESTINATION","VALID FOR","TERRITORY","COUNTRY OF VISIT")
+ for index,line in enumerate(lines):
+  label=next((item for item in labels if item in line),None)
+  if label:
+   destination_text=line.split(label,1)[1].strip(" :#-")
+   if not destination_text and index+1<len(lines): destination_text=lines[index+1]
+   break
+ target_found=bool(destination_text) and any(re.search(r"\b"+re.escape(alias)+r"\b",destination_text) for alias in aliases)
  countries=[]
  for _,(name,names) in AIRPORT_COUNTRIES.items():
-  if any(re.search(r"\b"+re.escape(alias)+r"\b",upper) for alias in names) and name not in countries: countries.append(name)
+  if destination_text and any(re.search(r"\b"+re.escape(alias)+r"\b",destination_text) for alias in names) and name not in countries: countries.append(name)
  detected=country if target_found else (countries[0] if countries else None)
  dep=departure_datetime.date() if isinstance(departure_datetime,datetime) else departure_datetime
  if not expiry:
