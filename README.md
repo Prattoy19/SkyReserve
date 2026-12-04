@@ -356,6 +356,6 @@ before changing `requirements.txt`.
     scaler (`skyreserve_scaler.joblib`) in the `AI Algorithm` folder.
     The backend uses these files for AI discount recommendations.
 -   Do not commit `.env`, database passwords, secret keys, customer
-    uploads, local database backups, or temporary diagnostic files.
+    upload, local database backups, or temporary diagnostic files.
 -   A clean installation was completed on a second Windows 11 computer.
     The installation guide records the tested commands and setup results.
