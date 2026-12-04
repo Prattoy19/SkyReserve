@@ -1,4 +1,4 @@
-﻿SKYRESERVE - INSTALLATION GUIDE
+SKYRESERVE - INSTALLATION GUIDE
 ================================
 
 Purpose
@@ -194,7 +194,7 @@ Never put the actual password in this guide.
 
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\seed.sql
 
-IMPORTANT: Run seed.sql only once on a fresh database.
+NOTE: seed.sql is safe to re-run. It inserts missing demonstration data and avoids duplicate flight numbers.
 
 8. Apply the additional migrations in this exact order:
 
