@@ -24,6 +24,9 @@ For step-by-step instructions to install and run SkyReserve on a fresh Windows c
 -   Provide administrator tools for managing users and airline
     operations.
 -   Recommend flight discounts using a trained machine-learning model.
+-   Provide a floating SkyReserve FAQ assistant that matches common travel questions to project-approved answers and directs uncertain questions to Support.
+-   Offer optional demo visa OCR screening for expiry-date and destination text, with automatic cancellation and full simulated-ledger refund for clear failures.
+-   Issue a signed-QR electronic demo boarding pass after payment and ticket verification.
 
 The AI discount feature uses simulated training data. Its
 recommendations are a project demonstration and should not be
@@ -44,6 +47,38 @@ retaining the original ticket price and fare class. Rebooking is recorded
 in the audit log. Demonstration payments are handled as demo records;
 this feature does not process real refunds or real card charges.
 If no matching seat is available, customers should contact support.
+
+### Travel Assistant, Visa Demo Check & e-Boarding Pass
+
+The floating **SkyReserve Assistant** appears at the bottom-right of customer
+pages. It matches common questions about booking, demo payments, baggage
+information, account access, flight recovery, visa checks, and boarding
+passes to approved project FAQ answers. It does not call a paid external
+AI service or store chat history; questions it cannot confidently match
+are directed to Customer Support.
+
+During booking, customers may upload a demo visa as a PDF, JPG, or PNG.
+The local OCR workflow reads labeled validity dates and destination-country
+text and compares them with the booked flight's scheduled departure and
+destination airport. Clear expired, not-yet-valid, or destination-mismatch
+results cancel the booking and mark any completed demo payment as fully
+refunded in the project ledger. Unreadable or uncertain documents are
+sent to manual review and do not trigger automatic cancellation. Uploaded
+file bytes are processed in memory and discarded; only the result is
+stored.
+
+This is a limited classroom demonstration, not official immigration
+verification. It does not determine whether a visa is legally required,
+verify authenticity, entry count, nationality-specific rules, or transit
+requirements. Real travel-document decisions require current government
+or airline-approved data.
+
+After demo payment is completed, SkyReserve issues an electronic boarding
+pass containing the passenger name, carrier/flight name, flight number,
+route, scheduled departure/arrival, seat, and a signed QR verification
+URL. The QR token contains no passport or visa data. The pass is a
+project demonstration and is not accepted as an official airline boarding
+pass or check-in credential.
 
 ## Technology
 
@@ -253,6 +288,7 @@ password when prompted.
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f .\Database\notification_center_migration.sql
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f .\Database\notification_customer_reply_migration.sql
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f .\Database\flight_disruption_recovery_migration.sql
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f .\Database\travel_documents_migration.sql
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f .\Database\owner_security_migration.sql
 ```
 
@@ -277,9 +313,12 @@ Important database notes:
     by the support migration, so keep their order.
 -   Run `flight_disruption_recovery_migration.sql` after both notification
     migrations to add the recovery tables and notification type.
+-   Run `travel_documents_migration.sql` after the recovery migration to
+    create visa-check and electronic boarding-pass records.
 -   For an already initialized database, apply only the new recovery
     migration once, then rerun `seed.sql` to add the alternative flights;
-    do not rerun `schema.sql` or the older migrations.
+    do not rerun `schema.sql` or the older migrations. Apply
+    `travel_documents_migration.sql` once after the recovery migration.
 -   Do not run every SQL file indiscriminately or rerun initialization
     against a database that already contains data.
 -   These instructions describe a fresh database setup. If a command
