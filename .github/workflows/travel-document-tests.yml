@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install test dependencies
-        run: python -m pip install pytest Pillow pytesseract PyMuPDF qrcode
+        run: python -m pip install pytest Pillow pytesseract PyMuPDF qrcode scikit-learn
       - name: Check frontend JavaScript syntax
         run: |
           node --check Frontend/static/app.js
@@ -33,4 +33,4 @@ jobs:
         working-directory: Backend
         env:
           PYTHONPATH: .
-        run: python -m pytest tests/test_travel_documents.py -q
+        run: python -m pytest tests/test_travel_documents.py tests/test_chatbot_service.py -q
