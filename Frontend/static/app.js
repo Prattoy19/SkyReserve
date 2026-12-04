@@ -758,7 +758,7 @@ async function loadAdmin() {
       </tr>`).join('') : '<tr><td colspan="9">No occupancy data.</td></tr>';
     filterOccupancyFlights();
 
-    $('.status-select').forEach(sel => sel.addEventListener('change', async () => {
+    $$('.status-select').forEach(sel => sel.addEventListener('change', async () => {
       const payload = { status: sel.value };
       if (sel.value === 'delayed') {
         const entered = window.prompt('Estimated delay in minutes (15–1440):', '60');
