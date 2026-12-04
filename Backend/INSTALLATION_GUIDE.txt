@@ -402,10 +402,12 @@ charge real cards or issue real-world airline refunds.
 
 TRAVEL ASSISTANT, VISA DEMO CHECK & ELECTRONIC BOARDING PASS
 -------------------------------------------------------------
-The customer pages include a bottom-right FAQ assistant. It uses
-project-approved intent/FAQ answers without a paid external AI service
-or chat-history storage. If it cannot match a question confidently,
-it directs the customer to Help & Support.
+The customer pages include a bottom-right AI FAQ assistant. A local
+TF-IDF vectorizer and Logistic Regression classifier match questions to
+project-approved answers using a small curated intent dataset. It is a
+classification chatbot, not a generative LLM; it uses no paid external AI
+service and stores no chat history. Low-confidence questions are sent to
+Help & Support.
 
 To demonstrate the visa document check:
 1. Search for a future flight and choose an available seat.
