@@ -1,0 +1,23 @@
+.recovery-page{max-width:1120px;margin:0 auto;padding:38px 20px 72px}
+.recovery-heading{max-width:760px;margin-bottom:28px}
+.recovery-heading h1{font-size:clamp(2rem,5vw,3.2rem);margin:8px 0 12px}
+.recovery-heading p{color:var(--muted,#aab5c5);line-height:1.7}
+.recovery-status{padding:16px 20px;margin:18px 0;border-radius:16px}
+.recovery-cases{display:grid;gap:18px}
+.recovery-card{padding:22px;border:1px solid rgba(255,255,255,.1);border-radius:20px}
+.recovery-card h2{font-size:1.25rem;margin:0 0 8px}
+.recovery-card p{line-height:1.55}
+.recovery-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:18px 0}
+.recovery-meta div{padding:12px;border-radius:12px;background:rgba(255,255,255,.045)}
+.recovery-meta span{display:block;font-size:.78rem;color:var(--muted,#aab5c5);margin-bottom:5px}
+.recovery-meta strong{font-size:.95rem}
+.recovery-options{margin-top:18px;overflow-x:auto}
+.recovery-option{display:grid;grid-template-columns:minmax(170px,1fr) minmax(130px,auto) minmax(130px,auto);gap:12px;align-items:center;padding:14px 0;border-top:1px solid rgba(255,255,255,.1)}
+.recovery-option small{display:block;color:var(--muted,#aab5c5);margin-top:4px}
+.recovery-score{font-weight:700}
+.recovery-empty{padding:20px;border-radius:16px}
+.recovery-card .recovery-action{margin-top:12px}
+.recovery-case-status{display:inline-flex;border-radius:999px;padding:5px 10px;font-size:.78rem;background:rgba(255,255,255,.08);margin-bottom:12px}
+.recovery-case-status.affected{color:#ffd782;background:rgba(255,190,50,.12)}
+.recovery-case-status.rebooked{color:#9ce6b0;background:rgba(50,190,100,.12)}
+@media(max-width:640px){.recovery-page{padding:26px 14px 56px}.recovery-card{padding:16px}.recovery-option{grid-template-columns:1fr;gap:8px}.recovery-option button{width:100%}}
