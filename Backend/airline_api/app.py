@@ -3406,6 +3406,10 @@ def create_app(test_config=None):
                     n.notification_type,
                     n.support_message_id,
                     n.admin_message_id,
+                    n.disruption_passenger_id,
+                    dp.disruption_id,
+                    d.disruption_type AS disruption_type,
+                    f.flight_number AS disruption_flight_number,
                     sr.support_request_id,
                     sr.subject AS support_subject,
                     ac.admin_conversation_id,
@@ -3413,7 +3417,14 @@ def create_app(test_config=None):
                     sm.sender_user_id,
                     sm.sender_role,
                     am.sender_admin_id,
-                    COALESCE(sm.message, am.message) AS message_preview,
+                    CASE
+                        WHEN n.notification_type = 'flight_disruption' THEN
+                            CASE d.disruption_type
+                                WHEN 'cancelled' THEN 'Flight ' || f.flight_number || ' was cancelled. Open Flight Recovery for alternatives.'
+                                ELSE 'Flight ' || f.flight_number || ' is delayed. Open Flight Recovery for alternatives.'
+                            END
+                        ELSE COALESCE(sm.message, am.message)
+                    END AS message_preview,
                     n.created_at,
                     n.read_at
                 FROM notification n
@@ -3425,6 +3436,12 @@ def create_app(test_config=None):
                     ON am.admin_message_id = n.admin_message_id
                 LEFT JOIN admin_conversation ac
                     ON ac.admin_conversation_id = am.admin_conversation_id
+                LEFT JOIN flight_disruption_passenger dp
+                    ON dp.disruption_passenger_id = n.disruption_passenger_id
+                LEFT JOIN flight_disruption d
+                    ON d.disruption_id = dp.disruption_id
+                LEFT JOIN flight f
+                    ON f.flight_id = d.flight_id
                 WHERE n.recipient_user_id = %s
                 ORDER BY n.created_at DESC, n.notification_id DESC
                 LIMIT 100
