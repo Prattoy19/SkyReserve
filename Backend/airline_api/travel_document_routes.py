@@ -101,7 +101,7 @@ def register_travel_document_routes(app,auth_required,ApiError):
    if not booking: raise ApiError("Booking not found.",404)
    if booking["status"]!="confirmed" or not booking["paid"]: raise ApiError("Boarding passes are available after payment confirmation.",409)
    verification=db.fetch_one(conn,"SELECT status FROM visa_verification WHERE booking_id=%s",(booking["booking_id"],))
-   if verification and verification["status"] not in ("valid","exempt","manual_approved"): raise ApiError("Travel-document check is not cleared. Contact support.",409)
+   if verification and verification["status"] not in ("valid","exempt"): raise ApiError("Travel-document check is not cleared. Contact support.",409)
    rows=db.fetch_all(conn,"""SELECT bp.boarding_pass_id,bp.issued_at,bp.status,t.ticket_id,t.status AS ticket_status,
     f.flight_number,f.departure_airport,f.arrival_airport,f.scheduled_departure,f.scheduled_arrival,
     s.seat_number,t.fare_class,p.first_name,p.last_name,am.model_name
