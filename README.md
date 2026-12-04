@@ -268,8 +268,9 @@ Important database notes:
 -   Run `schema.sql` before the feature migrations.
 -   Run `seed.sql` on a new database to add the demonstration records.
     It is safe to re-run: existing reference data and flight numbers are
-    not duplicated. The current seed provides 27 demonstration flights
-    across the six supported airports.
+    not duplicated. The updated seed provides 54 demonstration flights
+    across the six supported airports, including same-route alternatives
+    used by the Flight Recovery demonstration.
 -   Use `support_migration_v2.sql`, not the older
     `support_migration.sql`.
 -   The notification migrations depend on the notification table created
