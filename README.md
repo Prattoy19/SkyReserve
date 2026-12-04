@@ -36,9 +36,9 @@ interpreted as validated real-world pricing advice.
 -   Waitress (Windows local application server)
 -   TensorFlow / Keras, NumPy, pandas, scikit-learn, and joblib
 
-The current development environment was checked with Python 3.13.7 and
-PostgreSQL 18.6. A clean installation on another computer still needs to
-be tested.
+The clean second-computer installation was verified on Windows 11
+with Python 3.13.17 and PostgreSQL 18.7. Git 2.56.1.windows.2 was also
+verified during the installation test.
 
 ## Project structure
 
@@ -248,8 +248,10 @@ Get-ChildItem "C:\Program Files\PostgreSQL" -Filter psql.exe -Recurse -ErrorActi
 Important database notes:
 
 -   Run `schema.sql` before the feature migrations.
--   Run `seed.sql` only once on a new database. It inserts demonstration
-    records.
+-   Run `seed.sql` on a new database to add the demonstration records.
+    It is safe to re-run: existing reference data and flight numbers are
+    not duplicated. The current seed provides 27 demonstration flights
+    across the six supported airports.
 -   Use `support_migration_v2.sql`, not the older
     `support_migration.sql`.
 -   The notification migrations depend on the notification table created
@@ -355,5 +357,5 @@ before changing `requirements.txt`.
     The backend uses these files for AI discount recommendations.
 -   Do not commit `.env`, database passwords, secret keys, customer
     uploads, local database backups, or temporary diagnostic files.
--   The project should be tested on a clean second computer before
-    treating these installation instructions as fully verified.
+-   A clean installation was completed on a second Windows 11 computer.
+    The installation guide records the tested commands and setup results.
