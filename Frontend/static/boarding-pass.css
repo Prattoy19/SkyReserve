@@ -1,0 +1,30 @@
+.boarding-pass-page{max-width:1000px;margin:0 auto;padding:36px 20px 72px}
+.boarding-pass-heading h1{font-size:clamp(2rem,5vw,3rem);margin:8px 0}
+.boarding-pass-heading p{color:var(--muted,#aab5c5)}
+.boarding-pass-status{padding:14px 18px;margin:22px 0;border-radius:14px}
+.boarding-pass-list{display:grid;gap:20px}
+.boarding-pass-card{background:#f8fafc;color:#17202c;border-radius:20px;overflow:hidden;box-shadow:0 18px 55px rgba(0,0,0,.2)}
+.boarding-pass-top{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px dashed #b7c1cf}
+.boarding-pass-brand{display:flex;align-items:center;gap:12px}
+.boarding-pass-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#ffd21a;font-size:22px}
+.boarding-pass-brand strong{display:block;font-size:16px}
+.boarding-pass-brand small{display:block;margin-top:4px;font-size:9px;letter-spacing:1.3px;color:#647083}
+.boarding-pass-state{font-size:10px;font-weight:800;letter-spacing:1px;color:#187244;background:#dff5e8;padding:7px 10px;border-radius:999px}
+.boarding-pass-route{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;padding:24px}
+.boarding-pass-route div:last-child{text-align:right}
+.boarding-pass-route span,.boarding-pass-details span{display:block;font-size:10px;letter-spacing:1px;color:#657184;margin-bottom:7px}
+.boarding-pass-route strong{font-size:clamp(2rem,5vw,3rem);letter-spacing:1px}
+.boarding-pass-route small{display:block;margin-top:8px;color:#4d596b;font-size:12px}
+.boarding-pass-route-arrow{font-size:26px;color:#7e8998}
+.boarding-pass-details{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:8px 24px 24px}
+.boarding-pass-details strong{font-size:14px;overflow-wrap:anywhere}
+.boarding-pass-bottom{display:grid;grid-template-columns:170px 1fr;gap:20px;padding:20px 24px;border-top:1px dashed #b7c1cf;background:#edf2f7}
+.boarding-pass-qr img{display:block;width:140px;height:140px;background:white;padding:6px;border-radius:8px}
+.boarding-pass-qr small{display:block;margin-top:8px;font-size:10px;color:#5b6677}
+.boarding-pass-qr-note{align-self:center}
+.boarding-pass-qr-note p{font-size:13px;line-height:1.6;color:#465367}
+.boarding-pass-qr-note small{color:#657184;font-size:11px}
+.boarding-pass-page-actions{display:flex;justify-content:space-between;gap:12px;margin:20px 0}
+.boarding-pass-demo-warning{font-size:12px;color:#ffc86a;line-height:1.6}
+@media(max-width:620px){.boarding-pass-page{padding:25px 12px 55px}.boarding-pass-top{padding:15px;gap:10px}.boarding-pass-route{padding:18px;gap:8px}.boarding-pass-route strong{font-size:2rem}.boarding-pass-details{grid-template-columns:repeat(2,1fr);padding:8px 18px 20px}.boarding-pass-bottom{grid-template-columns:115px 1fr;padding:16px;gap:12px}.boarding-pass-qr img{width:105px;height:105px}.boarding-pass-page-actions{flex-direction:column}}
+@media print{body{background:white!important}.boarding-pass-page{max-width:none;padding:0}.boarding-pass-heading,.boarding-pass-status,.boarding-pass-page-actions,.boarding-pass-demo-warning,.sky-chat-toggle,.sky-chat-panel,.floating-support,.customer-topbar,.customer-footer{display:none!important}.boarding-pass-card{box-shadow:none;border:1px solid #aaa;break-inside:avoid}.boarding-pass-list{display:block}.boarding-pass-card+.boarding-pass-card{margin-top:18px}}
