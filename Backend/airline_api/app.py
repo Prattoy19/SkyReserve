@@ -1548,7 +1548,7 @@ def create_app(test_config=None):
                 "SELECT status FROM visa_verification WHERE booking_id = %s",
                 (booking["booking_id"],),
             )
-            if visa_check and visa_check["status"] not in ("valid", "exempt"):
+            if visa_check and visa_check["status"] not in ("valid", "exempt", "manual_approved"):
                 raise ApiError("Travel-document check is not cleared. Review the result before payment.", 409)
             existing = db.fetch_one(
                 conn,
