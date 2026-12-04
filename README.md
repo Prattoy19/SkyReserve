@@ -277,6 +277,9 @@ Important database notes:
     by the support migration, so keep their order.
 -   Run `flight_disruption_recovery_migration.sql` after both notification
     migrations to add the recovery tables and notification type.
+-   For an already initialized database, apply only the new recovery
+    migration once, then rerun `seed.sql` to add the alternative flights;
+    do not rerun `schema.sql` or the older migrations.
 -   Do not run every SQL file indiscriminately or rerun initialization
     against a database that already contains data.
 -   These instructions describe a fresh database setup. If a command
