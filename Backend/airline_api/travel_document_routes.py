@@ -39,9 +39,16 @@ def register_travel_document_routes(app,auth_required,ApiError):
    result={"status":"review_required","target_country":AIRPORT_COUNTRIES.get(booking["arrival_airport"],("Unknown",))[0],
     "detected_country":None,"valid_from":None,"valid_until":None,"notes":"Local OCR engine is missing; manual review is needed."}
   except (ValueError,OSError,RuntimeError) as exc: raise ApiError(str(exc) or "Could not read the visa file.",400)
+  except Exception:
+   raise ApiError("The visa file could not be safely processed. Try a clear PDF or image.",400)
   # Upload bytes are processed in memory and discarded; only the result is retained.
   invalid=result["status"] in ("expired","not_yet_valid","destination_mismatch")
   with db.get_db as conn:
+   non_demo_payment=db.fetch_one(conn,"SELECT payment_id FROM payment WHERE booking_id=%s AND status='completed' AND payment_method<>'demo' LIMIT 1",(booking["booking_id"],))
+   if invalid and non_demo_payment:
+    result["status"]="review_required"
+    result["notes"]="A completed non-demo payment requires a real payment-provider refund review; the demo cannot safely issue that refund automatically."
+    invalid=False
    with conn.cursor() as cur:
     cur.execute("""INSERT INTO visa_verification(booking_id,ticket_id,status,visa_valid_from,visa_valid_until,target_country,detected_country,notes)
      VALUES(%s,%s,%s,%s,%s,%s,%s,%s)
