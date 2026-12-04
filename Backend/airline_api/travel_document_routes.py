@@ -104,10 +104,11 @@ def register_travel_document_routes(app,auth_required,ApiError):
    if verification and verification["status"] not in ("valid","exempt"): raise ApiError("Travel-document check is not cleared. Contact support.",409)
    rows=db.fetch_all(conn,"""SELECT bp.boarding_pass_id,bp.issued_at,bp.status,t.ticket_id,t.status AS ticket_status,
     f.flight_number,f.departure_airport,f.arrival_airport,f.scheduled_departure,f.scheduled_arrival,
-    s.seat_number,t.fare_class,p.first_name,p.last_name,a.model_name
+    s.seat_number,t.fare_class,p.first_name,p.last_name,am.model_name
     FROM electronic_boarding_pass bp JOIN ticket t ON t.ticket_id=bp.ticket_id
     JOIN flight f ON f.flight_id=t.flight_id JOIN seat s ON s.seat_id=t.seat_id
     JOIN passenger p ON p.passenger_id=t.passenger_id JOIN airplane a ON a.airplane_id=f.airplane_id
+    JOIN aircraft_model am ON am.model_id=a.model_id
     WHERE bp.booking_id=%s AND bp.status='active' AND t.status IN ('booked','checked_in')
     ORDER BY bp.boarding_pass_id""",(booking["booking_id"],))
   for row in rows:
