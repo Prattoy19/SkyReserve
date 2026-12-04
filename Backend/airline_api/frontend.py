@@ -29,6 +29,10 @@ def register_frontend(app):
     def customer_bookings():
         return render_template("bookings.html")
 
+    @app.get("/customer/recovery")
+    def customer_flight_recovery():
+        return render_template("recovery.html")
+
     @app.get("/customer/manage-booking")
     def customer_manage_booking():
         return render_template("manage_booking.html")
