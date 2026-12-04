@@ -319,6 +319,32 @@ For optional Gmail SMTP delivery, follow the separate guide:
 Backend/SMTP_SETUP.txt. The first local installation does not require
 a Gmail account or real email delivery.
 
+FLIGHT DISRUPTION & RECOVERY DEMONSTRATION
+------------------------------------------
+The Flight Disruption & Recovery feature requires the
+Database/flight_disruption_recovery_migration.sql migration. It is
+included in the database migration sequence above.
+
+To demonstrate the workflow:
+1. Sign in as a customer and book a future flight with an available seat.
+2. Sign in as an administrator and open the Operations section.
+3. Change that booked flight's status to Delayed or Cancelled.
+   For Delayed, enter the estimated delay in minutes when prompted.
+4. Open the administrator Flight Recovery panel to see the incident
+   and affected passenger count.
+5. Sign in as the affected customer and open Flight Recovery.
+6. Request alternatives, select an available seat in the original fare
+   class, and confirm rebooking.
+7. Check My Bookings to confirm the replacement flight and booking.
+
+The system recommends direct flights on the same route within seven
+days, using available seats in the original fare class. It retains the
+original ticket price and records the recovery action in the audit log.
+If no suitable flight/seat exists, contact Customer Support.
+
+This is a project demonstration. Payments are simulated; it does not
+charge real cards or issue real-world airline refunds.
+
 SECURITY AND DEPLOYMENT NOTES
 -----------------------------
 This guide describes a local Windows demonstration setup, not a
