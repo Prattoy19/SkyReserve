@@ -666,6 +666,8 @@ $('#passengerForm')?.addEventListener('submit', async e => {
       });
       if (check.auto_cancelled) {
         state.booking = null;
+        $('#payButton').disabled = true;
+        $('#cancelCurrentBooking').disabled = true;
         $('#visaCheckResult').textContent = 'Document check failed: ' + check.notes + ' Booking cancelled. Demo refund recorded: ' + money(check.demo_refund_amount) + '.';
         $('#bookingSuccess').textContent = 'No real payment was processed. If a demo payment had already been completed, the full demo amount is marked refunded.';
         toast('Visa check failed; booking cancelled.', true);
