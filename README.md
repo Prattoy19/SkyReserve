@@ -274,6 +274,8 @@ Important database notes:
     `support_migration.sql`.
 -   The notification migrations depend on the notification table created
     by the support migration, so keep their order.
+-   Run `flight_disruption_recovery_migration.sql` after both notification
+    migrations to add the recovery tables and notification type.
 -   Do not run every SQL file indiscriminately or rerun initialization
     against a database that already contains data.
 -   These instructions describe a fresh database setup. If a command
