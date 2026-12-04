@@ -1863,6 +1863,7 @@ function renderAdminNotifications() {
     customer_reply: 'Customer replied to a support request',
     support_reply: 'Customer support reply',
     admin_message: 'New administrator message',
+    flight_disruption: 'Flight disruption — open Flight Recovery',
   };
 
   root.innerHTML = `
