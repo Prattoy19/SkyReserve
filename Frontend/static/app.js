@@ -40,7 +40,8 @@ function scrollTo(id) { document.querySelector(id)?.scrollIntoView({ behavior: '
 /* ----------------------------- API layer ----------------------------- */
 
 async function api(url, options = {}, { auth = true, retry = true } = {}) {
-  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
+  const headers = { ...(isFormData ? {} : { 'Content-Type': 'application/json' }), ...(options.headers || {}) };
   if (auth && state.accessToken) headers['Authorization'] = `Bearer ${state.accessToken}`;
   const res = await fetch(url, { credentials: 'same-origin', headers, ...options });
   let data = null;
@@ -446,6 +447,10 @@ async function openBooking(f) {
   $('#modalFlightMeta').textContent = `${dateTime(f.scheduled_departure)} | ${dateTime(f.scheduled_arrival)} | ${f.model_name}`;
   $('#selectedSeat').textContent = '-'; $('#selectedFare').textContent = money(0);
   $('#paymentPanel').classList.add('hidden'); $('#bookingSuccess').textContent = '';
+  if ($('#visaDocument')) $('#visaDocument').value = '';
+  if ($('#visaNotRequired')) $('#visaNotRequired').checked = false;
+  if ($('#visaCheckResult')) $('#visaCheckResult').textContent = '';
+  if ($('#payButton')) $('#payButton').disabled = false;
   $('#bookingModal').classList.add('open'); $('#bookingModal').setAttribute('aria-hidden', 'false');
   $('#seatGrid').innerHTML = '<p style="color:#777;font-size:12px">Loading seats...</p>';
   try {
@@ -649,6 +654,41 @@ $('#passengerForm')?.addEventListener('submit', async e => {
     state.booking = b;
     $('#paymentAmount').textContent = money(b.total_amount);
     $('#paymentPanel').classList.remove('hidden');
+    $('#payButton').disabled = true;
+    $('#visaCheckResult').textContent = 'Checking travel document...';
+    const visaFile = $('#visaDocument')?.files?.[0];
+    if (visaFile) {
+      const formData = new FormData();
+      formData.append('visa_document', visaFile);
+      const check = await api(`/api/bookings/${encodeURIComponent(b.booking_reference)}/visa`, {
+        method: 'POST', body: formData,
+      });
+      if (check.auto_cancelled) {
+        state.booking = null;
+        $('#visaCheckResult').textContent = 'Document check failed: ' + check.notes + ' Booking cancelled. Demo refund recorded: ' + money(check.demo_refund_amount) + '.';
+        $('#bookingSuccess').textContent = 'No real payment was processed. If a demo payment had already been completed, the full demo amount is marked refunded.';
+        toast('Visa check failed; booking cancelled.', true);
+        btn.textContent = 'Booking cancelled';
+        btn.disabled = true;
+        return;
+      }
+      if (check.status !== 'valid') {
+        $('#visaCheckResult').textContent = 'Manual review required: ' + check.notes + ' Payment is disabled until the document is reviewed.';
+        toast('Visa document needs manual review.', true);
+        btn.textContent = 'Booking created - review required';
+        btn.disabled = true;
+        return;
+      }
+      $('#visaCheckResult').textContent = 'Demo visa check passed for ' + check.target_country + ' through ' + check.valid_until + '. This is not official immigration clearance.';
+    } else if ($('#visaNotRequired')?.checked) {
+      const declaration = await api(`/api/bookings/${encodeURIComponent(b.booking_reference)}/visa-declaration`, {
+        method: 'POST', body: JSON.stringify({ visa_not_required: true }),
+      });
+      $('#visaCheckResult').textContent = 'Visa-not-required declaration recorded for this demo. Please verify actual entry rules independently.';
+    } else {
+      $('#visaCheckResult').textContent = 'No visa document was uploaded. This demo does not check visa requirements for this booking.';
+    }
+    $('#payButton').disabled = false;
     btn.textContent = 'Seat booked - continue to payment';
     btn.disabled = true;
     toast(`Booking ${b.booking_reference} created.`);
@@ -663,8 +703,9 @@ $('#payButton')?.addEventListener('click', async () => {
   const btn = $('#payButton'); btn.disabled = true;
   try {
     const payment = await api(`/api/bookings/${encodeURIComponent(state.booking.booking_reference)}/payments/demo`, { method: 'POST' });
-    $('#bookingSuccess').innerHTML = `Payment completed. <b>${money(payment.amount)}</b><br>Booking reference: <b>${escapeHtml(state.booking.booking_reference)}</b><br><small>${escapeHtml(payment.notice || '')}</small>`;
-    toast('Payment recorded successfully.');
+    const reference = state.booking.booking_reference;
+    $('#bookingSuccess').innerHTML = `Payment completed. <b>${money(payment.amount)}</b><br>Booking reference: <b>${escapeHtml(reference)}</b><br><small>${escapeHtml(payment.notice || '')}</small><br><a class="primary-btn boarding-pass-link" href="/customer/boarding-pass?booking=${encodeURIComponent(reference)}">View e-Boarding Pass</a>`;
+    toast('Payment recorded and demo boarding pass issued.');
   } catch (err) { toast(err.message, true); } finally { btn.disabled = false; }
 });
 
