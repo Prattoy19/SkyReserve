@@ -109,5 +109,7 @@
     if (event.target.closest('#recoveryRetry')) load();
     if (event.target.closest('#recoverySignIn')) document.getElementById('openAuth')?.click();
   });
+  document.addEventListener('skyreserve:signed-in', load);
+  document.addEventListener('skyreserve:signed-out', showSignIn);
   load();
 })();
