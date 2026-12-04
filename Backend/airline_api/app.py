@@ -24,6 +24,7 @@ from .disruption_service import create_disruption, resolve_open_disruptions
 from .disruption_routes import register_disruption_routes
 from .travel_document_service import issue_boarding_passes
 from .travel_document_routes import register_travel_document_routes
+from .chatbot_routes import register_chatbot_routes
 from .mailer import send_email
 from .security import (
     create_token_pair,
@@ -3524,5 +3525,6 @@ def create_app(test_config=None):
 
     register_disruption_routes(app, auth_required, ApiError)
     register_travel_document_routes(app, auth_required, ApiError)
+    register_chatbot_routes(app, ApiError)
 
     return app
