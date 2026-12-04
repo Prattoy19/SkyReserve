@@ -1,4 +1,4 @@
-﻿BEGIN;
+BEGIN;
 
 CREATE TABLE IF NOT EXISTS owner_security (
     security_id SMALLINT PRIMARY KEY CHECK (security_id = 1),

@@ -145,3 +145,186 @@ Section 9 - Troubleshooting and final verification.
 
 Do not assume the remaining sections are complete until they have
 been tested on the second laptop.
+
+============================================================
+DATABASE SETUP — VERIFIED ON A SECOND WINDOWS 11 COMPUTER
+============================================================
+
+PostgreSQL version tested: 18.7
+Database name: airline_reservation_v2
+Database role: airline_app
+Connection host: 127.0.0.1
+Connection port: 5432
+
+1. Verify PostgreSQL command-line tools:
+
+Test-Path "C:\Program Files\PostgreSQL\18\bin\psql.exe"
+
+2. Test the PostgreSQL administrator connection:
+
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U postgres -d postgres -c "SELECT version();"
+
+3. Create the application database user:
+
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U postgres -d postgres -c "CREATE ROLE airline_app LOGIN;"
+
+4. Set the application user's password securely:
+
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U postgres -d postgres
+
+At the postgres=# prompt, enter:
+
+\password airline_app
+
+Enter the new password twice, then exit:
+
+\q
+
+Never put the actual password in this guide.
+
+5. Create the application database:
+
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U postgres -d postgres -c "CREATE DATABASE airline_reservation_v2 OWNER airline_app;"
+
+6. Load the main database schema:
+
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\schema.sql
+
+7. Load initial demonstration data:
+
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\seed.sql
+
+IMPORTANT: Run seed.sql only once on a fresh database.
+
+8. Apply the additional migrations in this exact order:
+
+AI discount:
+
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\ai_discount_migration.sql
+
+Customer support (use v2, not the older migration):
+
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\support_migration_v2.sql
+
+Notification center:
+
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\notification_center_migration.sql
+
+Customer reply notifications:
+
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\notification_customer_reply_migration.sql
+
+Owner security:
+
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\owner_security_migration.sql
+
+IMPORTANT:
+- Enter the airline_app password when prompted for application database commands.
+- Enter the postgres password for administrator commands.
+- Always use -v ON_ERROR_STOP=1.
+- Stop if a migration reports an error. Do not continue blindly.
+- Do not run every SQL file indiscriminately.
+
+9. Troubleshooting: UTF-8 BOM in owner_security_migration.sql
+
+PROBLEM:
+PostgreSQL returned:
+
+ERROR: syntax error at or near "ï»¿BEGIN"
+
+CAUSE:
+The SQL file started with a UTF-8 byte-order mark (BOM), which PostgreSQL rejected.
+
+VERIFIED FIX:
+Back up the original file and remove only the BOM:
+
+python -c "from pathlib import Path; import tempfile; p=Path('../Database/owner_security_migration.sql'); b=p.read_bytes(); backup=Path(tempfile.gettempdir())/'owner_security_migration_before_bom_fix.sql'; backup.write_bytes(b); p.write_bytes(b.removeprefix(bytes.fromhex('efbbbf'))); print('Backup:', backup); print('BOM removed:', not p.read_bytes().startswith(bytes.fromhex('efbbbf')))"
+
+Then rerun only the failed owner-security migration:
+
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\owner_security_migration.sql
+
+VERIFIED RESULT:
+BEGIN
+CREATE TABLE
+COMMIT
+
+The second-computer database setup completed successfully.
+
+============================================================
+END OF VERIFIED DATABASE SETUP
+============================================================
+
+
+============================================================
+PYTHON VIRTUAL ENVIRONMENT AND DEPENDENCIES
+============================================================
+
+Tested on Windows 11 with Python 3.13.17.
+
+1. Open PowerShell in the repository root folder:
+
+C:\Users\<YOUR_WINDOWS_USER>\SkyReserve
+
+2. Create the virtual environment:
+
+py -3.13 -m venv .\Backend\.venv
+
+IMPORTANT:
+Run this command from the repository root, not from inside Backend.
+
+3. Enter the Backend folder:
+
+cd .\Backend
+
+4. Activate the virtual environment:
+
+.\.venv\Scripts\Activate.ps1
+
+5. TROUBLESHOOTING: PowerShell blocks activation
+
+PROBLEM:
+PowerShell may report that running scripts is disabled on this system.
+
+VERIFIED FIX:
+Allow scripts only for the current PowerShell process:
+
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+Then activate again:
+
+.\.venv\Scripts\Activate.ps1
+
+This temporary setting does not permanently change the computer's execution policy.
+
+6. Verify Python inside the virtual environment:
+
+python --version
+
+Expected major/minor version: Python 3.13.
+
+7. Upgrade pip:
+
+python -m pip install --upgrade pip
+
+8. Install project dependencies:
+
+pip install -r .\requirements.txt
+
+9. Check installed dependencies:
+
+python -m pip check
+
+Expected result:
+
+No broken requirements found.
+
+IMPORTANT:
+- Keep the virtual environment activated while installing dependencies and running the application.
+- Do not upload the .venv folder to GitHub.
+- If the environment is missing or damaged, recreate it using step 2.
+- Run the commands from the folder locations specified above.
+
+============================================================
+END OF PYTHON ENVIRONMENT SETUP
+============================================================
