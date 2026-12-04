@@ -34,7 +34,10 @@ def recovery_client(monkeypatch):
     ],
 )
 def test_recovery_endpoints_require_authentication(recovery_client, path):
-    response = recovery_client.get(path) if path.endswith("/options") or path == "/api/customer/disruptions" or path == "/api/admin/disruptions" or path == "/api/admin/disruptions/1" else recovery_client.post(path, json={})
+    if path.endswith("/rebook"):
+        response = recovery_client.post(path, json={})
+    else:
+        response = recovery_client.get(path)
     assert response.status_code == 401
     assert response.json == {"error": "Authentication required."}
 
