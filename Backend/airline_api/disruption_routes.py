@@ -167,9 +167,12 @@ def register_disruption_routes(app, auth_required, ApiError):
                 candidate = db.fetch_one(
                     conn,
                     """
-                    SELECT flight_id, flight_number, airplane_id, departure_airport,
-                           arrival_airport, scheduled_departure, scheduled_arrival, status
-                    FROM flight WHERE flight_id = %s FOR UPDATE
+                    SELECT f.flight_id, f.flight_number, f.airplane_id, f.departure_airport,
+                           f.arrival_airport, f.scheduled_departure, f.scheduled_arrival,
+                           f.status, a.status AS airplane_status
+                    FROM flight f
+                    JOIN airplane a ON a.airplane_id = f.airplane_id
+                    WHERE f.flight_id = %s FOR UPDATE OF f
                     """,
                     (flight_id,),
                 )
@@ -180,6 +183,7 @@ def register_disruption_routes(app, auth_required, ApiError):
                     or candidate["departure_airport"] != record["departure_airport"]
                     or candidate["arrival_airport"] != record["arrival_airport"]
                     or candidate["status"] not in ("scheduled", "delayed")
+                    or candidate["airplane_status"] != "active"
                     or candidate["scheduled_departure"] <= datetime.now(timezone.utc)
                     or candidate["scheduled_departure"] > record["original_departure"] + timedelta(days=7)
                 ):
