@@ -28,12 +28,14 @@ def register_travel_document_routes(app,auth_required,ApiError):
     FOR UPDATE OF b,t""",(reference,g.current_user["user_id"]))
    if not booking: raise ApiError("Active booking not found.",404)
    if booking["status"]!="confirmed": raise ApiError("Only a confirmed unpaid booking can be checked.",409)
+  if app.config.get('TESSERACT_CMD'):
+   pytesseract.pytesseract.tesseract_cmd=app.config['TESSERACT_CMD']
   try:
    text=extract_visa_text(raw,kind)
    result=evaluate_visa_text(text,booking["arrival_airport"],booking["scheduled_departure"]) if text.strip() else {
     "status":"review_required","target_country":AIRPORT_COUNTRIES.get(booking["arrival_airport"],("Unknown",))[0],
     "detected_country":None,"valid_from":None,"valid_until":None,"notes":"No readable visa text was found; manual review is needed."}
-  except pytesseract.pytesseract.TesseractNotFoundError:
+  except (pytesseract.pytesseract.TesseractNotFoundError,pytesseract.pytesseract.TesseractError):
    result={"status":"review_required","target_country":AIRPORT_COUNTRIES.get(booking["arrival_airport"],("Unknown",))[0],
     "detected_country":None,"valid_from":None,"valid_until":None,"notes":"Local OCR engine is missing; manual review is needed."}
   except (ValueError,OSError,RuntimeError) as exc: raise ApiError(str(exc) or "Could not read the visa file.",400)
@@ -104,7 +106,7 @@ def register_travel_document_routes(app,auth_required,ApiError):
   for row in rows:
    token=boarding_pass_token(row["ticket_id"],row["issued_at"],app.config["APP_SECRET_KEY"])
    row["carrier_name"]="SkyReserve Airlines";row["flight_name"]="SkyReserve Airlines "+row["flight_number"]
-   row["qr_data_uri"]=boarding_pass_qr_data_uri(token);row["qr_token"]=token
+   row["qr_data_uri"]=boarding_pass_qr_data_uri(token,request.url_root);row["qr_token"]=token
   return jsonify({"booking_reference":booking["booking_reference"],"boarding_passes":rows})
 
  @app.get("/api/boarding-passes/verify/<string:token>")
