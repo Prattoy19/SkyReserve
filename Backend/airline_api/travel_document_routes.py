@@ -12,7 +12,7 @@ def register_travel_document_routes(app,auth_required,ApiError):
  @app.post("/api/bookings/<string:reference>/visa")
  @auth_required()
  def check_booking_visa(reference):
-  if request.content_length and request.content_length>MAX_UPLOAD: raise ApiError("Visa file must be 5 MB or smaller.",413)
+  if request.content_length and request.content_length>MAX_UPLOAD+64*1024: raise ApiError("Visa file must be 5 MB or smaller.",413)
   upload=request.files.get("visa_document")
   if not upload or not upload.filename: raise ApiError("Choose a visa PDF, JPG, or PNG file.",400)
   name=upload.filename.lower()
