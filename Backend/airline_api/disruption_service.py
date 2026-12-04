@@ -122,4 +122,15 @@ def create_disruption(conn, flight_id, status, admin_user_id, *, previous_status
                 ),
             )
 
+    if not affected:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE flight_disruption
+                SET status = 'resolved', resolved_at = CURRENT_TIMESTAMP
+                WHERE disruption_id = %s
+                """,
+                (disruption_id,),
+            )
+
     return disruption_id
