@@ -50,12 +50,14 @@ If no matching seat is available, customers should contact support.
 
 ### Travel Assistant, Visa Demo Check & e-Boarding Pass
 
-The floating **SkyReserve Assistant** appears at the bottom-right of customer
-pages. It matches common questions about booking, demo payments, baggage
-information, account access, flight recovery, visa checks, and boarding
-passes to approved project FAQ answers. It does not call a paid external
-AI service or store chat history; questions it cannot confidently match
-are directed to Customer Support.
+The floating **SkyReserve AI Travel Assistant** appears at the bottom-right of customer
+pages. A local TF-IDF text vectorizer and Logistic Regression classifier
+identify the intent of common questions about booking, demo payments,
+baggage information, account access, flight recovery, visa checks, and
+boarding passes, then return a reviewed project FAQ answer. The model
+uses a small curated example-question dataset; it is not a generative LLM.
+It does not call a paid external AI service or store chat history, and
+low-confidence questions are directed to Customer Support.
 
 During booking, customers may upload a demo visa as a PDF, JPG, or PNG.
 The local OCR workflow reads labeled validity dates and destination-country
