@@ -1,3 +1,6 @@
+from flask import Flask, jsonify
+
+from airline_api.chatbot_routes import register_chatbot_routes
 from airline_api.chatbot_service import answer_question
 
 def test_chatbot_classifies_booking_question():
@@ -20,3 +23,15 @@ def test_chatbot_escalates_low_confidence_question():
     result = answer_question("Tell me a story about a dragon in space")
     assert result["intent"] == "unresolved"
     assert result["needs_support"] is True
+
+def test_chatbot_endpoint_returns_answer_without_login():
+    app = Flask(__name__)
+    class ApiError(Exception):
+        def __init__(self, message, status_code=400):
+            self.message = message
+            self.status_code = status_code
+    register_chatbot_routes(app, ApiError)
+    response = app.test_client().post("/api/chatbot/answer", json={"question":"How do I book a flight?"})
+    assert response.status_code == 200
+    assert response.json["intent"] == "booking"
+    assert response.json["answer"]
