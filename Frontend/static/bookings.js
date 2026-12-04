@@ -112,6 +112,7 @@
           <div class="booking-card-actions">
             <button class="secondary-btn" type="button"
               data-booking-details="${reference}">View Details</button>
+            ${booking.payment_completed ? `<a class="primary-btn" href="/customer/boarding-pass?booking=${encodeURIComponent(booking.booking_reference)}">e-Boarding Pass</a>` : ''}
           </div>
         </article>
       `;
