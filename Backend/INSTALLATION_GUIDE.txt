@@ -105,6 +105,32 @@ Verify Python and install the project dependencies:
     pip install -r .\requirements.txt
     python -m pip check
 
+The visa image OCR also needs the Tesseract OCR engine. On Windows,
+run:
+
+    winget search tesseract
+
+If the UB Mannheim package is listed, install it:
+
+    winget install --id UB-Mannheim.TesseractOCR -e
+
+Then close and reopen PowerShell and verify:
+
+    tesseract --version
+
+If winget cannot find the package, use the Windows installer linked
+from the Tesseract documentation:
+https://github.com/UB-Mannheim/tesseract/wiki
+
+If Tesseract is not on PATH, set TESSERACT_CMD in Backend/.env to the
+full path, for example:
+
+    TESSERACT_CMD=C:\Program Files\Tesseract-OCR\tesseract.exe
+
+The floating FAQ assistant and QR generation do not require an external
+AI account or paid API. The visa check uses local OCR plus explicit
+date/destination rules; it is not an official immigration decision.
+
 The verified dependency check returned:
 
     No broken requirements found.
@@ -163,6 +189,7 @@ Apply the feature migrations in this exact order:
 
     & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\notification_customer_reply_migration.sql
     & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\flight_disruption_recovery_migration.sql
+    & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\travel_documents_migration.sql
 
     & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\owner_security_migration.sql
 
@@ -170,6 +197,7 @@ Important:
 - Run schema.sql before the migrations.
 - Use support_migration_v2.sql, not the older support_migration.sql.
 - Keep the migration order shown above; flight_disruption_recovery_migration.sql must run after both notification migrations.
+- Run travel_documents_migration.sql after flight_disruption_recovery_migration.sql to add visa-check and boarding-pass tables.
 - Always use -v ON_ERROR_STOP=1.
 - If a command reports an error, stop and resolve it before
   continuing with later migrations.
@@ -201,6 +229,8 @@ do not rerun schema.sql or the older migrations.
 2. From the Backend folder, apply the new migration once:
 
     & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\flight_disruption_recovery_migration.sql
+
+    & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\travel_documents_migration.sql
 
 3. Re-run the updated seed to add the new alternative flights. This
    seed is designed to skip flight numbers that already exist:
@@ -368,6 +398,44 @@ If no suitable flight/seat exists, contact Customer Support.
 
 This is a project demonstration. Payments are simulated; it does not
 charge real cards or issue real-world airline refunds.
+
+
+TRAVEL ASSISTANT, VISA DEMO CHECK & ELECTRONIC BOARDING PASS
+-------------------------------------------------------------
+The customer pages include a bottom-right FAQ assistant. It uses
+project-approved intent/FAQ answers without a paid external AI service
+or chat-history storage. If it cannot match a question confidently,
+it directs the customer to Help & Support.
+
+To demonstrate the visa document check:
+1. Search for a future flight and choose an available seat.
+2. Enter/select the traveler.
+3. Upload a demo visa as PDF, JPG, or PNG (maximum 5 MB), or tick
+   the visa-not-required declaration if that applies to the demo.
+4. Create the booking. The local OCR check compares the printed expiry
+   date with the scheduled departure date and checks destination text
+   against the booked destination airport's mapped country.
+5. A clear expired, not-yet-valid, or destination mismatch result
+   cancels the booking and marks any completed demo payment as fully
+   refunded in the demo ledger. If no payment has been made, no charge
+   is created. An unreadable/uncertain document is flagged for manual
+   review and payment is disabled; it is not auto-cancelled.
+6. Complete the simulated payment after a valid check or declaration.
+7. Open My Bookings or the payment success link to view the QR
+   electronic demo boarding pass.
+
+Uploaded visa bytes are processed in memory and discarded; only the
+screening result is stored. The checker does not verify document
+authenticity, nationality-specific entry rules, transit rules, visa
+entry count, or whether a visa is legally required. Consult official
+government/airline requirements. This is not official immigration
+clearance.
+
+The QR pass displays the passenger's full name, SkyReserve Airlines
+flight name/number, departure and arrival airports/times, seat and
+booking reference. Its signed QR token can be checked through the
+SkyReserve demo API. It is not an official airline boarding pass or
+airport check-in credential, and contains no passport/visa data.
 
 SECURITY AND DEPLOYMENT NOTES
 -----------------------------
