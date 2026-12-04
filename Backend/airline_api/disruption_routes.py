@@ -155,7 +155,7 @@ def register_disruption_routes(app, auth_required, ApiError):
                     JOIN booking b ON b.booking_id = dp.booking_id
                     WHERE dp.disruption_passenger_id = %s
                       AND dp.recipient_user_id = %s
-                    FOR UPDATE OF dp, b, t
+                    FOR UPDATE OF dp, b, t, f
                     """,
                     (case_id, user_id),
                 )
