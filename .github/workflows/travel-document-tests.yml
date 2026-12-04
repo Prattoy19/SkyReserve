@@ -1,0 +1,28 @@
+name: Travel document unit tests
+on:
+  push:
+    branches:
+      - feature/flight-disruption-recovery
+  pull_request:
+    branches:
+      - main
+    paths:
+      - Backend/airline_api/travel_document_service.py
+      - Backend/tests/test_travel_documents.py
+      - Backend/requirements.txt
+      - Database/travel_documents_migration.sql
+jobs:
+  visa-and-boarding-pass-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install test dependencies
+        run: python -m pip install pytest Pillow pytesseract PyMuPDF qrcode
+      - name: Run document rule and QR-token tests
+        working-directory: Backend
+        env:
+          PYTHONPATH: .
+        run: python -m pytest tests/test_travel_documents.py -q
