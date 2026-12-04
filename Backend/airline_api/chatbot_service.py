@@ -109,11 +109,28 @@ _X=_VECTOR.fit_transform(TRAINING_TEXTS)
 _MODEL=LogisticRegression(max_iter=500,random_state=17)
 _MODEL.fit(_X,TRAINING_LABELS)
 
+_DOMAIN_TERMS={
+ "book","booking","reserve","reservation","ticket","flight","seat","payment","pay",
+ "charge","refund","money","baggage","luggage","bag","delay","delayed","cancel",
+ "cancelled","canceled","rebook","recovery","disruption","visa","passport","expiry",
+ "expired","validity","destination","boarding","pass","qr","discount","offer",
+ "account","login","signin","password","register","email","support","contact","help",
+ "schedule","departure","arrival","airport","travel","traveler","traveller","checkin",
+ "check","airline","fare","price","customer","bookingref","reference","refund"
+}
+
+def _unresolved(similarity=0.0):
+ return {"intent":"unresolved","confidence":round(float(similarity),3),"needs_support":True,
+  "answer":"I could not confidently match that question to the SkyReserve help topics. I do not want to guess. Please open Help & Support to submit your question to the team."}
+
 def answer_question(question,threshold=0.28):
  q=re.sub(r"\s+"," ",str(question).strip().lower())
  if q in {"hi","hello","hey","good morning","good afternoon"}:
   intent="greeting";confidence=1.0
  else:
+  tokens=set(re.findall(r"[a-z]+",q))
+  if not tokens.intersection(_DOMAIN_TERMS):
+   return _unresolved()
   query_vector=_VECTOR.transform([q])
   probabilities=_MODEL.predict_proba(query_vector)[0]
   index=int(probabilities.argmax())
@@ -123,7 +140,6 @@ def answer_question(question,threshold=0.28):
   # questions with low softmax confidence can still be answered safely.
   similarity=float(cosine_similarity(query_vector,_X).max())
   if similarity<threshold:
-   return {"intent":"unresolved","confidence":round(similarity,3),"needs_support":True,
-    "answer":"I could not confidently match that question to the SkyReserve help topics. I do not want to guess. Please open Help & Support to submit your question to the team."}
+   return _unresolved(similarity)
  return {"intent":intent,"confidence":round(confidence,3),"needs_support":intent=="support",
   "answer":FAQ[intent]["answer"]}
