@@ -2116,6 +2116,12 @@ def create_app(test_config=None):
                 )
 
                 delete_rows(
+                    "flight disruption passenger records",
+                    "DELETE FROM flight_disruption_passenger WHERE recipient_user_id = %s",
+                    (user_id,),
+                )
+
+                delete_rows(
                     "baggage",
                     "DELETE FROM baggage WHERE ticket_id = ANY(%s)",
                     (ticket_ids,),
