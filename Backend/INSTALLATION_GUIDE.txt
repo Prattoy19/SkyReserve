@@ -436,8 +436,9 @@ an expiry date before departure to exercise the expired result.
 5. A clear expired, not-yet-valid, or destination mismatch result
    cancels the booking and marks any completed demo payment as fully
    refunded in the demo ledger. If no payment has been made, no charge
-   is created. An unreadable/uncertain document is flagged for manual
-   review and payment is disabled; it is not auto-cancelled.
+   is created. An unreadable/uncertain document is flagged for review and payment
+   is disabled; it is not auto-cancelled. Use Recheck visa document with
+   a clearer fictional file, or cancel the unpaid booking/contact Support.
 6. Complete the simulated payment after a valid check or declaration.
 7. Open My Bookings or the payment success link to view the QR
    electronic demo boarding pass.
