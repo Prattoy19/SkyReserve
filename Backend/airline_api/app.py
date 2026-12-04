@@ -20,6 +20,8 @@ from werkzeug.exceptions import HTTPException
 from . import db
 from .config import Config
 from .discount_service import recommend_discount
+from .disruption_service import create_disruption, resolve_open_disruptions
+from .disruption_routes import register_disruption_routes
 from .mailer import send_email
 from .security import (
     create_token_pair,
@@ -1708,6 +1710,13 @@ def create_app(test_config=None):
     def admin_update_flight_status(flight_id):
         data = _json_object()
         status = _required_text(data, "status", min_length=1, max_length=12).lower()
+        delay_minutes = data.get("estimated_delay_minutes", 60)
+        if status == "delayed" and (
+            isinstance(delay_minutes, bool)
+            or not isinstance(delay_minutes, int)
+            or not 15 <= delay_minutes <= 1440
+        ):
+            raise ApiError("estimated_delay_minutes must be an integer from 15 to 1440.", 400)
         transitions = {
             "scheduled": {"delayed", "boarding", "cancelled"},
             "delayed": {"scheduled", "boarding", "cancelled"},
@@ -1719,7 +1728,11 @@ def create_app(test_config=None):
         with db.get_db() as conn:
             flight = db.fetch_one(
                 conn,
-                "SELECT flight_id, status FROM flight WHERE flight_id = %s FOR UPDATE",
+                """
+                SELECT flight_id, status, flight_number, departure_airport,
+                       arrival_airport, scheduled_departure, scheduled_arrival
+                FROM flight WHERE flight_id = %s FOR UPDATE
+                """,
                 (flight_id,),
             )
             if not flight:
@@ -1729,6 +1742,11 @@ def create_app(test_config=None):
                     f"Status transition {flight['status']} -> {status} is not allowed.",
                     409,
                 )
+            if status in ("scheduled", "boarding") and flight["status"] == "delayed":
+                resolve_open_disruptions(conn, flight_id)
+            elif status == "cancelled":
+                resolve_open_disruptions(conn, flight_id, passenger_state="superseded")
+
             with conn.cursor() as cur:
                 cur.execute(
                     "UPDATE flight SET status = %s WHERE flight_id = %s",
@@ -1737,6 +1755,14 @@ def create_app(test_config=None):
                 cur.execute(
                     "INSERT INTO audit_log(table_name, operation, record_id, details) VALUES ('flight', 'UPDATE', %s, %s)",
                     (str(flight_id), f"status={flight['status']}->{status}"),
+                )
+                disruption_id = create_disruption(
+                    conn,
+                    flight_id,
+                    status,
+                    g.current_user["user_id"],
+                    previous_status=flight["status"],
+                    delay_minutes=delay_minutes,
                 )
                 if status == "cancelled":
                     cur.execute(
@@ -1765,7 +1791,11 @@ def create_app(test_config=None):
                         """,
                         (flight_id,),
                     )
-        return jsonify({"flight_id": flight_id, "status": status})
+        return jsonify({
+            "flight_id": flight_id,
+            "status": status,
+            "disruption_id": disruption_id,
+        })
 
     @app.get("/api/admin/occupancy")
     @auth_required(admin=True)
@@ -3443,5 +3473,7 @@ def create_app(test_config=None):
             "message": "Notification marked as read.",
             "notification": notification,
         })
+
+    register_disruption_routes(app, auth_required, ApiError)
 
     return app
