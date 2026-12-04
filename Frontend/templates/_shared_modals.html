@@ -50,6 +50,11 @@
             <input id="phone" placeholder="Phone (optional)">
             <input id="passport" required placeholder="Passport number">
             <label class="date-field"><span>Date of birth</span><input id="dob" type="date" required></label>
+            <div class="visa-demo-upload">
+              <label for="visaDocument"><span>Optional demo visa document (PDF, JPG, PNG · max 5 MB)</span><input id="visaDocument" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></label>
+              <label class="visa-exempt-choice"><input id="visaNotRequired" type="checkbox"><span>I confirm that I do not need a visa for this itinerary.</span></label>
+              <p class="seat-note">Local OCR checks printed dates and destination text only. The file is processed in memory and discarded. This is not official immigration advice.</p>
+            </div>
             <button class="primary-btn full" type="submit" id="bookButton"><span>Create booking</span><span>→</span></button>
           </form>
           <p class="seat-note">Creating a booking uses an existing traveler profile if one is selected, otherwise it registers a new traveler under your account.</p>
@@ -57,6 +62,7 @@
           <div id="paymentPanel" class="payment-panel hidden">
             <h3 class="subheading">3. Payment (simulated)</h3>
             <div class="payment-total">Amount due <strong id="paymentAmount">$0.00</strong></div>
+            <p id="visaCheckResult" class="visa-check-result" role="status" aria-live="polite"></p>
             <p class="seat-note">This demo records a simulated payment against the booking. No real money moves.</p>
             <button class="primary-btn full" id="payButton" type="button"><span>Complete payment ✓</span><span></span></button>
             <div id="bookingSuccess" class="success-box"></div>
