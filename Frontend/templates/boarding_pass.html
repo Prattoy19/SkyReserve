@@ -1,0 +1,17 @@
+{% extends "customer_base.html" %}
+{% block title %}Electronic Boarding Pass | SkyReserve{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{{ url_for('static', filename='boarding-pass.css') }}">{% endblock %}
+{% block content %}
+<section class="boarding-pass-page">
+  <div class="boarding-pass-heading">
+    <span class="section-kicker">YOUR JOURNEY</span>
+    <h1>Electronic Boarding Pass</h1>
+    <p>Available after demo payment confirmation.</p>
+  </div>
+  <div id="boardingPassStatus" class="boarding-pass-status glass" role="status" aria-live="polite">Loading your boarding pass...</div>
+  <div id="boardingPassList" class="boarding-pass-list"></div>
+  <div class="boarding-pass-page-actions"><a class="secondary-btn" href="/customer/bookings">Back to My Bookings</a><button class="primary-btn" id="printBoardingPass" type="button" disabled>Print pass</button></div>
+  <p class="boarding-pass-demo-warning">PROJECT DEMO ONLY — This QR pass is not an official airline boarding pass, check-in confirmation, or permission to travel.</p>
+</section>
+{% endblock %}
+{% block page_scripts %}<script src="{{ url_for('static', filename='boarding-pass.js') }}"></script>{% endblock %}

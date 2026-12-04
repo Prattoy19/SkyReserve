@@ -40,7 +40,8 @@ function scrollTo(id) { document.querySelector(id)?.scrollIntoView({ behavior: '
 /* ----------------------------- API layer ----------------------------- */
 
 async function api(url, options = {}, { auth = true, retry = true } = {}) {
-  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
+  const headers = { ...(isFormData ? {} : { 'Content-Type': 'application/json' }), ...(options.headers || {}) };
   if (auth && state.accessToken) headers['Authorization'] = `Bearer ${state.accessToken}`;
   const res = await fetch(url, { credentials: 'same-origin', headers, ...options });
   let data = null;
@@ -446,6 +447,12 @@ async function openBooking(f) {
   $('#modalFlightMeta').textContent = `${dateTime(f.scheduled_departure)} | ${dateTime(f.scheduled_arrival)} | ${f.model_name}`;
   $('#selectedSeat').textContent = '-'; $('#selectedFare').textContent = money(0);
   $('#paymentPanel').classList.add('hidden'); $('#bookingSuccess').textContent = '';
+  if ($('#visaDocument')) $('#visaDocument').value = '';
+  if ($('#visaNotRequired')) $('#visaNotRequired').checked = false;
+  if ($('#visaCheckResult')) $('#visaCheckResult').textContent = '';
+  if ($('#payButton')) $('#payButton').disabled = false;
+  if ($('#cancelCurrentBooking')) $('#cancelCurrentBooking').disabled = false;
+  if ($('#recheckVisaButton')) { $('#recheckVisaButton').classList.add('hidden'); $('#recheckVisaButton').disabled = false; }
   $('#bookingModal').classList.add('open'); $('#bookingModal').setAttribute('aria-hidden', 'false');
   $('#seatGrid').innerHTML = '<p style="color:#777;font-size:12px">Loading seats...</p>';
   try {
@@ -649,11 +656,58 @@ $('#passengerForm')?.addEventListener('submit', async e => {
     state.booking = b;
     $('#paymentAmount').textContent = money(b.total_amount);
     $('#paymentPanel').classList.remove('hidden');
+    $('#payButton').disabled = true;
+    $('#visaCheckResult').textContent = 'Checking travel document...';
+    const visaFile = $('#visaDocument')?.files?.[0];
+    if (visaFile) {
+      const formData = new FormData();
+      formData.append('visa_document', visaFile);
+      const check = await api(`/api/bookings/${encodeURIComponent(b.booking_reference)}/visa`, {
+        method: 'POST', body: formData,
+      });
+      if (check.auto_cancelled) {
+        state.booking = null;
+        $('#payButton').disabled = true;
+        $('#cancelCurrentBooking').disabled = true;
+        $('#recheckVisaButton').classList.add('hidden');
+        $('#visaCheckResult').textContent = 'Document check failed: ' + check.notes + ' Booking cancelled. Demo refund recorded: ' + money(check.demo_refund_amount) + '.';
+        $('#bookingSuccess').textContent = 'No real payment was processed. If a demo payment had already been completed, the full demo amount is marked refunded.';
+        toast('Visa check failed; booking cancelled.', true);
+        btn.textContent = 'Booking cancelled';
+        btn.disabled = true;
+        return;
+      }
+      if (check.status !== 'valid') {
+        $('#recheckVisaButton').classList.remove('hidden');
+        $('#visaCheckResult').textContent = 'Manual review required: ' + check.notes + ' Payment is disabled. Upload a clearer fictional document and recheck, or cancel the booking.';
+        toast('Visa document needs manual review.', true);
+        btn.textContent = 'Booking created - review required';
+        btn.disabled = true;
+        return;
+      }
+      $('#recheckVisaButton').classList.add('hidden');
+      $('#visaCheckResult').textContent = 'Demo visa check passed for ' + check.target_country + ' through ' + check.valid_until + '. This is not official immigration clearance.';
+    } else if ($('#visaNotRequired')?.checked) {
+      const declaration = await api(`/api/bookings/${encodeURIComponent(b.booking_reference)}/visa-declaration`, {
+        method: 'POST', body: JSON.stringify({ visa_not_required: true }),
+      });
+      $('#visaCheckResult').textContent = 'Visa-not-required declaration recorded for this demo. Please verify actual entry rules independently.';
+    } else {
+      $('#visaCheckResult').textContent = 'No visa document was uploaded. This demo does not check visa requirements for this booking.';
+    }
+    $('#payButton').disabled = false;
     btn.textContent = 'Seat booked - continue to payment';
     btn.disabled = true;
     toast(`Booking ${b.booking_reference} created.`);
   } catch (err) {
     toast(err.message, true);
+    if (state.booking) {
+      if ($('#visaDocument')?.files?.[0]) $('#recheckVisaButton').classList.remove('hidden');
+      $('#visaCheckResult').textContent = 'Booking created, but the document check could not finish: ' + (err.message || 'unknown error') + '. Payment remains disabled; choose a file and recheck, or cancel the booking.';
+      btn.textContent = 'Booking created - check required';
+      btn.disabled = true;
+      return;
+    }
     btn.disabled = false; btn.innerHTML = '<span>Create booking</span><span>-></span>';
   }
 });
@@ -663,9 +717,57 @@ $('#payButton')?.addEventListener('click', async () => {
   const btn = $('#payButton'); btn.disabled = true;
   try {
     const payment = await api(`/api/bookings/${encodeURIComponent(state.booking.booking_reference)}/payments/demo`, { method: 'POST' });
-    $('#bookingSuccess').innerHTML = `Payment completed. <b>${money(payment.amount)}</b><br>Booking reference: <b>${escapeHtml(state.booking.booking_reference)}</b><br><small>${escapeHtml(payment.notice || '')}</small>`;
-    toast('Payment recorded successfully.');
+    const reference = state.booking.booking_reference;
+    $('#bookingSuccess').innerHTML = `Payment completed. <b>${money(payment.amount)}</b><br>Booking reference: <b>${escapeHtml(reference)}</b><br><small>${escapeHtml(payment.notice || '')}</small><br><a class="primary-btn boarding-pass-link" href="/customer/boarding-pass?booking=${encodeURIComponent(reference)}">View e-Boarding Pass</a>`;
+    $('#cancelCurrentBooking').disabled = true;
+    toast('Payment recorded and demo boarding pass issued.');
   } catch (err) { toast(err.message, true); } finally { btn.disabled = false; }
+});
+
+$('#recheckVisaButton')?.addEventListener('click', async () => {
+  if (!state.booking) return;
+  const file = $('#visaDocument')?.files?.[0];
+  if (!file) { $('#visaCheckResult').textContent = 'Choose a clearer fictional visa PDF or image first.'; return; }
+  const button = $('#recheckVisaButton'); button.disabled = true; $('#payButton').disabled = true;
+  try {
+    const formData = new FormData(); formData.append('visa_document', file);
+    const check = await api(`/api/bookings/${encodeURIComponent(state.booking.booking_reference)}/visa`, { method: 'POST', body: formData });
+    if (check.auto_cancelled) {
+      state.booking = null; $('#payButton').disabled = true; $('#cancelCurrentBooking').disabled = true;
+      button.classList.add('hidden');
+      $('#visaCheckResult').textContent = 'Document check failed: ' + check.notes + '. Booking cancelled; demo refund recorded: ' + money(check.demo_refund_amount) + '.';
+      return;
+    }
+    if (check.status === 'valid') {
+      $('#payButton').disabled = false; button.classList.add('hidden');
+      $('#visaCheckResult').textContent = 'Demo visa check passed for ' + check.target_country + ' through ' + check.valid_until + '. This is not official immigration clearance.';
+    } else {
+      $('#payButton').disabled = true; button.classList.remove('hidden');
+      $('#visaCheckResult').textContent = 'Still needs review: ' + check.notes + ' Upload a clearer fictional document or cancel the booking.';
+    }
+  } catch (error) {
+    $('#payButton').disabled = true; button.classList.remove('hidden');
+    $('#visaCheckResult').textContent = 'Could not recheck the document: ' + (error.message || 'unknown error') + '.';
+  } finally { button.disabled = false; }
+});
+
+$('#cancelCurrentBooking')?.addEventListener('click', async () => {
+  if (!state.booking) return;
+  const button = $('#cancelCurrentBooking');
+  button.disabled = true;
+  try {
+    const reference = state.booking.booking_reference;
+    await api(`/api/bookings/${encodeURIComponent(reference)}/cancel`, { method: 'POST' });
+    state.booking = null;
+    $('#paymentPanel').classList.add('hidden');
+    $('#bookingSuccess').textContent = 'Booking cancelled. Any completed demo payment is marked refunded in the demo ledger.';
+    $('#bookButton').disabled = false;
+    $('#bookButton').innerHTML = '<span>Create booking</span><span>→</span>';
+    toast('Booking cancelled.');
+  } catch (error) {
+    toast(error.message || 'Could not cancel this booking.', true);
+    button.disabled = false;
+  }
 });
 
 /* ------------------------- Manage bookings ------------------------- */
@@ -759,9 +861,21 @@ async function loadAdmin() {
     filterOccupancyFlights();
 
     $$('.status-select').forEach(sel => sel.addEventListener('change', async () => {
+      const payload = { status: sel.value };
+      if (sel.value === 'delayed') {
+        const entered = window.prompt('Estimated delay in minutes (15–1440):', '60');
+        if (entered === null) { sel.value = sel.dataset.status; return; }
+        const minutes = Number(entered);
+        if (!Number.isInteger(minutes) || minutes < 15 || minutes > 1440) {
+          toast('Enter a whole number from 15 to 1440 minutes.', true);
+          sel.value = sel.dataset.status;
+          return;
+        }
+        payload.estimated_delay_minutes = minutes;
+      }
       try {
-        await api(`/api/admin/flights/${sel.dataset.id}/status`, { method: 'PATCH', body: JSON.stringify({ status: sel.value }) });
-        toast(`Flight status updated to ${sel.value}.`);
+        const result = await api(`/api/admin/flights/${sel.dataset.id}/status`, { method: 'PATCH', body: JSON.stringify(payload) });
+        toast(result.disruption_id ? `Flight status updated. Recovery incident #${result.disruption_id} created.` : `Flight status updated to ${sel.value}.`);
         await loadAdmin();
       } catch (err) { toast(err.message, true); sel.value = sel.dataset.status; }
     }));
@@ -1863,6 +1977,7 @@ function renderAdminNotifications() {
     customer_reply: 'Customer replied to a support request',
     support_reply: 'Customer support reply',
     admin_message: 'New administrator message',
+    flight_disruption: 'Flight disruption — open Flight Recovery',
   };
 
   root.innerHTML = `

@@ -1,0 +1,25 @@
+{% extends "customer_base.html" %}
+
+{% block title %}Flight Recovery | SkyReserve{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='recovery.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="recovery-page">
+  <div class="recovery-heading">
+    <span class="section-kicker">PASSENGER CARE</span>
+    <h1>Flight Recovery</h1>
+    <p>Review flight delays or cancellations, compare available alternatives, and rebook using your original fare class.</p>
+  </div>
+  <div id="recoveryStatus" class="recovery-status glass" role="status" aria-live="polite">
+    Loading your recovery cases...
+  </div>
+  <div id="recoveryCases" class="recovery-cases"></div>
+</section>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='recovery.js') }}"></script>
+{% endblock %}

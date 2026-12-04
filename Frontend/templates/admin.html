@@ -2,6 +2,10 @@
 
 {% block page_title %}Administrator Dashboard | SkyReserve{% endblock %}
 
+{% block page_styles %}<link rel="stylesheet" href="{{ url_for('static', filename='recovery-admin.css') }}">
+{% endblock %}
+
+
 {% block content %}
 <section class="admin-page">
 
@@ -26,11 +30,26 @@
                 <span id="adminNotificationNavCount" class="admin-notification-count hidden">0</span>
             </a>
             <a href="#adminOperations">Operations</a>
+            <a href="#adminRecovery">Flight Recovery</a>
             <a href="#adminAI">AI Discount</a>
             <a href="#adminSupport">Customer Support</a>
             <a href="#adminMessages">Admin Messages</a>
             <a href="#adminUsers">User Directory</a>
         </nav>
+
+<section id="adminRecovery" class="glass panel admin-recovery-panel">
+    <div class="admin-notifications-heading">
+        <div>
+            <span class="section-kicker">FLIGHT OPERATIONS</span>
+            <h2>Flight Disruption &amp; Recovery</h2>
+            <p>Review delay and cancellation incidents, affected passengers, and recovery progress.</p>
+        </div>
+        <button id="refreshFlightRecoveryAdmin" class="secondary-btn" type="button">Refresh incidents</button>
+    </div>
+    <div id="flightRecoveryAdminStatus" role="status" aria-live="polite"></div>
+    <div id="flightRecoveryAdminList" class="recovery-admin-list"></div>
+    <div id="flightRecoveryAdminDetail"></div>
+</section>
 
 <section id="adminNotifications" class="admin-notifications-section">
     <div class="admin-notifications-heading">
@@ -309,4 +328,8 @@
     </div>
 
 </section>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='admin-recovery.js') }}"></script>
 {% endblock %}

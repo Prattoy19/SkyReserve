@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='integration.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='customer.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='chatbot.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='travel-documents.css') }}">
   {% block page_styles %}{% endblock %}
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
 </head>
@@ -26,6 +28,14 @@
   </main>
 
   <a class="floating-support" href="/customer/support" aria-label="Help and support">?</a>
+  <button class="sky-chat-toggle" id="skyChatToggle" type="button" aria-label="Open SkyReserve travel assistant" aria-controls="skyChatPanel" aria-expanded="false">✦</button>
+  <section class="sky-chat-panel" id="skyChatPanel" aria-label="SkyReserve automated travel assistant" hidden>
+    <header class="sky-chat-header"><div><strong>SkyReserve AI Travel Assistant</strong><small>Local ML intent model · FAQ answers</small></div><button type="button" id="skyChatSupport" class="secondary-btn">Support</button></header>
+    <div class="sky-chat-log" id="skyChatLog" role="log" aria-live="polite"><div class="sky-chat-message bot">Hi! Ask me about booking, payments, flight recovery, visa checks, or boarding passes.</div></div>
+    <div class="sky-chat-chips"><button type="button" data-chat-prompt="How do I book a flight?">Book a flight</button><button type="button" data-chat-prompt="How does flight recovery work?">Flight recovery</button><button type="button" data-chat-prompt="How do visa checks work?">Visa check</button><button type="button" data-chat-prompt="How do I get my boarding pass?">Boarding pass</button></div>
+    <form class="sky-chat-form" id="skyChatForm"><input id="skyChatInput" maxlength="400" autocomplete="off" placeholder="Ask a SkyReserve question..." aria-label="Ask a question"><button type="submit">Send</button></form>
+    <div class="sky-chat-footnote">Local TF-IDF/Logistic Regression intent classifier with approved answers. No external AI service or chat history; uncertain questions go to Support.</div>
+  </section>
 
   <footer class="customer-footer">
     <a class="brand" href="/">
@@ -38,6 +48,7 @@
 
   {% include '_shared_modals.html' %}
   <script src="{{ url_for('static', filename='app.js') }}"></script>
+  <script src="{{ url_for('static', filename='chatbot.js') }}"></script>
   {% block page_scripts %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,8 @@
+.recovery-admin-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:16px}
+.recovery-admin-card h3{margin:10px 0}
+.recovery-admin-card p{line-height:1.5}
+.recovery-admin-card small{display:block;margin:10px 0;color:var(--muted,#aab5c5)}
+.recovery-admin-card button{margin-top:10px}
+.recovery-admin-detail{margin-top:18px}
+.recovery-admin-detail table{width:100%;border-collapse:collapse}
+.recovery-admin-detail th,.recovery-admin-detail td{padding:10px;border-bottom:1px solid rgba(255,255,255,.1);text-align:left}

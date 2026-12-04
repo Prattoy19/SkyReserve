@@ -20,6 +20,11 @@ from werkzeug.exceptions import HTTPException
 from . import db
 from .config import Config
 from .discount_service import recommend_discount
+from .disruption_service import create_disruption, resolve_open_disruptions
+from .disruption_routes import register_disruption_routes
+from .travel_document_service import issue_boarding_passes
+from .travel_document_routes import register_travel_document_routes
+from .chatbot_routes import register_chatbot_routes
 from .mailer import send_email
 from .security import (
     create_token_pair,
@@ -1427,6 +1432,7 @@ def create_app(test_config=None):
                 """
                 SELECT b.booking_id, b.booking_reference, b.booking_date, b.status, b.total_amount,
                        COUNT(t.ticket_id) FILTER (WHERE t.status <> 'cancelled') AS ticket_count,
+                       EXISTS(SELECT 1 FROM payment p WHERE p.booking_id=b.booking_id AND p.status='completed') AS payment_completed,
                        STRING_AGG(DISTINCT f.flight_number, ', ' ORDER BY f.flight_number) AS flights
                 FROM booking b
                 LEFT JOIN ticket t ON t.booking_id = b.booking_id
@@ -1512,6 +1518,10 @@ def create_app(test_config=None):
                     "UPDATE payment SET status = 'refunded' WHERE booking_id = %s AND status = 'completed' AND payment_method = 'demo'",
                     (booking["booking_id"],),
                 )
+                cur.execute(
+                    "UPDATE electronic_boarding_pass SET status = 'revoked' WHERE booking_id = %s",
+                    (booking["booking_id"],),
+                )
         return jsonify({"booking_reference": reference, "status": "cancelled"})
 
     @app.post("/api/bookings/<string:reference>/payments/demo")
@@ -1533,6 +1543,13 @@ def create_app(test_config=None):
                 raise ApiError(
                     "Only confirmed bookings can use the demo payment route.", 409
                 )
+            visa_check = db.fetch_one(
+                conn,
+                "SELECT status FROM visa_verification WHERE booking_id = %s",
+                (booking["booking_id"],),
+            )
+            if visa_check and visa_check["status"] not in ("valid", "exempt"):
+                raise ApiError("Travel-document check is not cleared. Review the result before payment.", 409)
             existing = db.fetch_one(
                 conn,
                 "SELECT payment_id, amount, payment_date, status, transaction_ref FROM payment WHERE booking_id = %s AND status = 'completed' LIMIT 1",
@@ -1556,6 +1573,13 @@ def create_app(test_config=None):
                     )
                     result = dict(cur.fetchone())
                     payment_created = True
+            issue_boarding_passes(conn, booking["booking_id"])
+            pass_count = db.fetch_one(
+                conn,
+                "SELECT COUNT(*) AS count FROM electronic_boarding_pass WHERE booking_id = %s AND status = 'active'",
+                (booking["booking_id"],),
+            )["count"]
+        result["boarding_pass_count"] = pass_count
         result["notice"] = "Simulated payment only. No real money was processed."
         return jsonify(result), 201 if payment_created else 200
 
@@ -1708,6 +1732,13 @@ def create_app(test_config=None):
     def admin_update_flight_status(flight_id):
         data = _json_object()
         status = _required_text(data, "status", min_length=1, max_length=12).lower()
+        delay_minutes = data.get("estimated_delay_minutes", 60)
+        if status == "delayed" and (
+            isinstance(delay_minutes, bool)
+            or not isinstance(delay_minutes, int)
+            or not 15 <= delay_minutes <= 1440
+        ):
+            raise ApiError("estimated_delay_minutes must be an integer from 15 to 1440.", 400)
         transitions = {
             "scheduled": {"delayed", "boarding", "cancelled"},
             "delayed": {"scheduled", "boarding", "cancelled"},
@@ -1719,7 +1750,11 @@ def create_app(test_config=None):
         with db.get_db() as conn:
             flight = db.fetch_one(
                 conn,
-                "SELECT flight_id, status FROM flight WHERE flight_id = %s FOR UPDATE",
+                """
+                SELECT flight_id, status, flight_number, departure_airport,
+                       arrival_airport, scheduled_departure, scheduled_arrival
+                FROM flight WHERE flight_id = %s FOR UPDATE
+                """,
                 (flight_id,),
             )
             if not flight:
@@ -1729,6 +1764,11 @@ def create_app(test_config=None):
                     f"Status transition {flight['status']} -> {status} is not allowed.",
                     409,
                 )
+            if status in ("scheduled", "boarding") and flight["status"] == "delayed":
+                resolve_open_disruptions(conn, flight_id)
+            elif status == "cancelled":
+                resolve_open_disruptions(conn, flight_id, passenger_state="superseded")
+
             with conn.cursor() as cur:
                 cur.execute(
                     "UPDATE flight SET status = %s WHERE flight_id = %s",
@@ -1738,9 +1778,21 @@ def create_app(test_config=None):
                     "INSERT INTO audit_log(table_name, operation, record_id, details) VALUES ('flight', 'UPDATE', %s, %s)",
                     (str(flight_id), f"status={flight['status']}->{status}"),
                 )
+                disruption_id = create_disruption(
+                    conn,
+                    flight_id,
+                    status,
+                    g.current_user["user_id"],
+                    previous_status=flight["status"],
+                    delay_minutes=delay_minutes,
+                )
                 if status == "cancelled":
                     cur.execute(
                         "UPDATE ticket SET status = 'cancelled' WHERE flight_id = %s AND status <> 'cancelled'",
+                        (flight_id,),
+                    )
+                    cur.execute(
+                        "UPDATE electronic_boarding_pass SET status = 'revoked' WHERE ticket_id IN (SELECT ticket_id FROM ticket WHERE flight_id = %s)",
                         (flight_id,),
                     )
                     cur.execute(
@@ -1765,7 +1817,11 @@ def create_app(test_config=None):
                         """,
                         (flight_id,),
                     )
-        return jsonify({"flight_id": flight_id, "status": status})
+        return jsonify({
+            "flight_id": flight_id,
+            "status": status,
+            "disruption_id": disruption_id,
+        })
 
     @app.get("/api/admin/occupancy")
     @auth_required(admin=True)
@@ -2082,6 +2138,12 @@ def create_app(test_config=None):
                 delete_rows(
                     "support_requests",
                     "DELETE FROM support_request WHERE customer_user_id = %s",
+                    (user_id,),
+                )
+
+                delete_rows(
+                    "flight disruption passenger records",
+                    "DELETE FROM flight_disruption_passenger WHERE recipient_user_id = %s",
                     (user_id,),
                 )
 
@@ -3376,6 +3438,10 @@ def create_app(test_config=None):
                     n.notification_type,
                     n.support_message_id,
                     n.admin_message_id,
+                    n.disruption_passenger_id,
+                    dp.disruption_id,
+                    d.disruption_type AS disruption_type,
+                    f.flight_number AS disruption_flight_number,
                     sr.support_request_id,
                     sr.subject AS support_subject,
                     ac.admin_conversation_id,
@@ -3383,7 +3449,14 @@ def create_app(test_config=None):
                     sm.sender_user_id,
                     sm.sender_role,
                     am.sender_admin_id,
-                    COALESCE(sm.message, am.message) AS message_preview,
+                    CASE
+                        WHEN n.notification_type = 'flight_disruption' THEN
+                            CASE d.disruption_type
+                                WHEN 'cancelled' THEN 'Flight ' || f.flight_number || ' was cancelled. Open Flight Recovery for alternatives.'
+                                ELSE 'Flight ' || f.flight_number || ' is delayed. Open Flight Recovery for alternatives.'
+                            END
+                        ELSE COALESCE(sm.message, am.message)
+                    END AS message_preview,
                     n.created_at,
                     n.read_at
                 FROM notification n
@@ -3395,6 +3468,12 @@ def create_app(test_config=None):
                     ON am.admin_message_id = n.admin_message_id
                 LEFT JOIN admin_conversation ac
                     ON ac.admin_conversation_id = am.admin_conversation_id
+                LEFT JOIN flight_disruption_passenger dp
+                    ON dp.disruption_passenger_id = n.disruption_passenger_id
+                LEFT JOIN flight_disruption d
+                    ON d.disruption_id = dp.disruption_id
+                LEFT JOIN flight f
+                    ON f.flight_id = d.flight_id
                 WHERE n.recipient_user_id = %s
                 ORDER BY n.created_at DESC, n.notification_id DESC
                 LIMIT 100
@@ -3443,5 +3522,9 @@ def create_app(test_config=None):
             "message": "Notification marked as read.",
             "notification": notification,
         })
+
+    register_disruption_routes(app, auth_required, ApiError)
+    register_travel_document_routes(app, auth_required, ApiError)
+    register_chatbot_routes(app, ApiError, limiter)
 
     return app
