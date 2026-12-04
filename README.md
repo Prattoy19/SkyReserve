@@ -20,6 +20,7 @@ For step-by-step instructions to install and run SkyReserve on a fresh Windows c
 -   Select seats and generate tickets.
 -   Record demonstration payments.
 -   Provide customer support and receive notifications.
+-   Detect flight delays and cancellations, notify affected passengers, recommend available same-route alternatives, and support rebooking in the original fare class.
 -   Provide administrator tools for managing users and airline
     operations.
 -   Recommend flight discounts using a trained machine-learning model.
@@ -27,6 +28,22 @@ For step-by-step instructions to install and run SkyReserve on a fresh Windows c
 The AI discount feature uses simulated training data. Its
 recommendations are a project demonstration and should not be
 interpreted as validated real-world pricing advice.
+
+### Flight Disruption & Recovery
+
+When an administrator changes a flight to **delayed** or **cancelled**,
+SkyReserve records a recovery incident and creates customer notifications
+for passengers with active tickets. The customer Flight Recovery page
+shows the incident and searches for direct alternative flights on the
+same route within seven days, with an available seat in the original fare
+class. Options receive a transparent score based on arrival time versus
+the original scheduled arrival.
+
+Customers can select a seat and rebook into the same booking while
+retaining the original ticket price and fare class. Rebooking is recorded
+in the audit log. Demonstration payments are handled as demo records;
+this feature does not process real refunds or real card charges.
+If no matching seat is available, customers should contact support.
 
 ## Technology
 
@@ -235,6 +252,7 @@ password when prompted.
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f .\Database\support_migration_v2.sql
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f .\Database\notification_center_migration.sql
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f .\Database\notification_customer_reply_migration.sql
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f .\Database\flight_disruption_recovery_migration.sql
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f .\Database\owner_security_migration.sql
 ```
 
