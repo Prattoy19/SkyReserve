@@ -758,10 +758,22 @@ async function loadAdmin() {
       </tr>`).join('') : '<tr><td colspan="9">No occupancy data.</td></tr>';
     filterOccupancyFlights();
 
-    $$('.status-select').forEach(sel => sel.addEventListener('change', async () => {
+    $('.status-select').forEach(sel => sel.addEventListener('change', async () => {
+      const payload = { status: sel.value };
+      if (sel.value === 'delayed') {
+        const entered = window.prompt('Estimated delay in minutes (15–1440):', '60');
+        if (entered === null) { sel.value = sel.dataset.status; return; }
+        const minutes = Number(entered);
+        if (!Number.isInteger(minutes) || minutes < 15 || minutes > 1440) {
+          toast('Enter a whole number from 15 to 1440 minutes.', true);
+          sel.value = sel.dataset.status;
+          return;
+        }
+        payload.estimated_delay_minutes = minutes;
+      }
       try {
-        await api(`/api/admin/flights/${sel.dataset.id}/status`, { method: 'PATCH', body: JSON.stringify({ status: sel.value }) });
-        toast(`Flight status updated to ${sel.value}.`);
+        const result = await api(`/api/admin/flights/${sel.dataset.id}/status`, { method: 'PATCH', body: JSON.stringify(payload) });
+        toast(result.disruption_id ? `Flight status updated. Recovery incident #${result.disruption_id} created.` : `Flight status updated to ${sel.value}.`);
         await loadAdmin();
       } catch (err) { toast(err.message, true); sel.value = sel.dataset.status; }
     }));
