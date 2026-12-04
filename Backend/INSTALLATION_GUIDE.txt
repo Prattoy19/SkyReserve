@@ -1,330 +1,344 @@
-SKYRESERVE - INSTALLATION GUIDE
-================================
+SKYRESERVE - WINDOWS INSTALLATION GUIDE
+========================================
 
 Purpose
 -------
-This guide records the steps for installing and running SkyReserve
-on a fresh Windows 11 computer using Windows PowerShell.
+This guide records the verified process for installing and running
+SkyReserve on a fresh Windows 11 computer using Windows PowerShell.
 
-The guide is being developed and tested on a second laptop.
-Additional sections will be added as each installation stage is verified.
+SECOND-COMPUTER TEST RESULTS
+----------------------------
+The installation was completed and the application was opened and tested
+on a second Windows 11 computer.
 
-SECTION 1 - INSTALL THE PREREQUISITES
-=====================================
+Verified versions:
+- Git for Windows: 2.56.1.windows.2
+- Python: 3.13.17
+- PostgreSQL: 18.7
+- PostgreSQL service: postgresql-x64-18
+- Database: airline_reservation_v2
+- Application database role: airline_app
 
-1. GIT FOR WINDOWS
-------------------
-Download Git from:
+The application was started with Waitress. Registration and sign-in
+were tested successfully in a browser on the second computer.
+
+1. INSTALL PREREQUISITES
+------------------------
+Install these 64-bit Windows applications:
+
+Git:
 https://git-scm.com/download/win
 
-Run the installer and use the default settings.
+Python 3.13:
+https://www.python.org/downloads/
 
-After installation, close and reopen PowerShell.
+PostgreSQL 18:
+https://www.postgresql.org/download/windows/
 
-Check:
+For PostgreSQL, install the Server, pgAdmin 4, and Command Line Tools.
+Use port 5432. Keep the password you create for the PostgreSQL
+administrator account named postgres private.
+
+After installation, open a new PowerShell window and verify:
+
     git --version
+    py -3.13 --version
+    Get-Service *postgres*
 
-If PowerShell says that git is not recognized:
+The PostgreSQL service should be named postgresql-x64-18 and be Running.
 
-A. Check whether Git exists at its usual installation path:
+If Git is installed but PowerShell cannot find it, test:
 
     Test-Path "C:\Program Files\Git\cmd\git.exe"
-
-B. Test Git directly:
-
     & "C:\Program Files\Git\cmd\git.exe" --version
 
-C. Temporarily add Git to PATH for the current PowerShell window:
+For the usual installation path, add Git to the current PowerShell
+session with:
 
     $env:Path += ";C:\Program Files\Git\cmd"
 
-    git --version
+If you need a permanent user PATH entry, add
+C:\Program Files\Git\cmd to your Windows user PATH, then reopen
+PowerShell.
 
-D. To add Git permanently to the current Windows user's PATH:
+2. CLONE THE PRIVATE REPOSITORY
+-------------------------------
+Open PowerShell in the folder where you want the project and run:
 
-    $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-    if (($userPath -split ';') -notcontains 'C:\Program Files\Git\cmd') {
-        [Environment]::SetEnvironmentVariable(
-            'Path',
-            (($userPath.TrimEnd(';') + ';C:\Program Files\Git\cmd').Trim(';')),
-            'User'
-        )
-    }
+    git clone https://github.com/RidwanRafi37/SkyReserve.git
+    cd .\SkyReserve
 
-Close and reopen PowerShell, then check:
+GitHub access is required because this repository is private. Sign in
+or authenticate with GitHub when Git requests it. Do not put a GitHub
+password or token in this guide.
 
-    git --version
+Keep the four project folders together:
+Backend, Frontend, AI Algorithm, and Database.
 
-If Git was installed in a different folder, use its actual cmd folder.
-If Git is missing, reinstall it and select the installer option that
-allows Git to be used from the command line.
+3. CREATE THE PYTHON ENVIRONMENT
+--------------------------------
+Run these commands from the repository root:
 
-2. PYTHON 3.13
---------------
-SkyReserve uses Python 3.13.
+    py -3.13 -m venv .\Backend\.venv
+    cd .\Backend
 
-Download Python from the official website:
-https://www.python.org/downloads/
+Activate the environment:
 
-Install Python 3.13 (64-bit).
+    .\.venv\Scripts\Activate.ps1
 
-If using the Python Installation Manager, open PowerShell and run:
+If PowerShell blocks activation because script execution is disabled,
+use this temporary setting in the current PowerShell window:
 
-    py install 3.13
-
-During configuration:
-- Enable Windows long-path support if prompted and approved.
-- The global shortcuts directory can be added to PATH if prompted.
-- Installing the latest Python runtime is not necessary; install 3.13.
-
-Close and reopen PowerShell if PATH settings were changed.
-
-Check the installation:
-
-    py -3.13 --version
-
-Expected version family:
-    Python 3.13.x
-
-3. POSTGRESQL 18
-----------------
-Download PostgreSQL for Windows from:
-https://www.postgresql.org/download/windows/
-
-Choose the interactive installer provided by EDB.
-Install PostgreSQL 18 for Windows 64-bit.
-
-Recommended installation settings:
-- Keep the default installation directory.
-- Install PostgreSQL Server.
-- Install pgAdmin 4.
-- Install Command Line Tools.
-- Use port 5432.
-- Keep the default locale.
-
-IMPORTANT:
-During installation, create a password for the PostgreSQL
-administrator account named "postgres".
-
-Keep this password private and safe. Do not put it in this guide,
-GitHub, or any source-code file.
-
-Stack Builder is optional and can be skipped.
-
-After installation, check the PostgreSQL Windows service:
-
-    Get-Service *postgres*
-
-Expected service:
-    postgresql-x64-18
-
-Expected status:
-    Running
-
-SECTION 1 - TEST RESULTS
-=======================
-Second-laptop test results:
-
-- Git: 2.56.1.windows.2 - verified.
-- Python: 3.13.17 - verified.
-- PostgreSQL: version 18 - service running.
-
-These results confirm that the three prerequisites were installed
-successfully on the test laptop.
-
-NEXT SECTIONS - TO BE COMPLETED
-===============================
-Section 2 - Clone the private GitHub repository.
-Section 3 - Prepare the Python virtual environment and dependencies.
-Section 4 - Configure PostgreSQL role and database.
-Section 5 - Apply the database SQL files in the correct order.
-Section 6 - Configure Backend\.env and application secrets.
-Section 7 - Configure the owner password.
-Section 8 - Start SkyReserve and test it in a browser.
-Section 9 - Troubleshooting and final verification.
-
-Do not assume the remaining sections are complete until they have
-been tested on the second laptop.
-
-============================================================
-DATABASE SETUP — VERIFIED ON A SECOND WINDOWS 11 COMPUTER
-============================================================
-
-PostgreSQL version tested: 18.7
-Database name: airline_reservation_v2
-Database role: airline_app
-Connection host: 127.0.0.1
-Connection port: 5432
-
-1. Verify PostgreSQL command-line tools:
-
-Test-Path "C:\Program Files\PostgreSQL\18\bin\psql.exe"
-
-2. Test the PostgreSQL administrator connection:
-
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U postgres -d postgres -c "SELECT version();"
-
-3. Create the application database user:
-
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U postgres -d postgres -c "CREATE ROLE airline_app LOGIN;"
-
-4. Set the application user's password securely:
-
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U postgres -d postgres
-
-At the postgres=# prompt, enter:
-
-\password airline_app
-
-Enter the new password twice, then exit:
-
-\q
-
-Never put the actual password in this guide.
-
-5. Create the application database:
-
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U postgres -d postgres -c "CREATE DATABASE airline_reservation_v2 OWNER airline_app;"
-
-6. Load the main database schema:
-
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\schema.sql
-
-7. Load initial demonstration data:
-
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\seed.sql
-
-NOTE: seed.sql is safe to re-run. It inserts missing demonstration data and avoids duplicate flight numbers.
-
-8. Apply the additional migrations in this exact order:
-
-AI discount:
-
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\ai_discount_migration.sql
-
-Customer support (use v2, not the older migration):
-
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\support_migration_v2.sql
-
-Notification center:
-
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\notification_center_migration.sql
-
-Customer reply notifications:
-
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\notification_customer_reply_migration.sql
-
-Owner security:
-
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\owner_security_migration.sql
-
-IMPORTANT:
-- Enter the airline_app password when prompted for application database commands.
-- Enter the postgres password for administrator commands.
-- Always use -v ON_ERROR_STOP=1.
-- Stop if a migration reports an error. Do not continue blindly.
-- Do not run every SQL file indiscriminately.
-
-9. Troubleshooting: UTF-8 BOM in owner_security_migration.sql
-
-PROBLEM:
-PostgreSQL returned:
-
-ERROR: syntax error at or near "ï»¿BEGIN"
-
-CAUSE:
-The SQL file started with a UTF-8 byte-order mark (BOM), which PostgreSQL rejected.
-
-VERIFIED FIX:
-Back up the original file and remove only the BOM:
-
-python -c "from pathlib import Path; import tempfile; p=Path('../Database/owner_security_migration.sql'); b=p.read_bytes(); backup=Path(tempfile.gettempdir())/'owner_security_migration_before_bom_fix.sql'; backup.write_bytes(b); p.write_bytes(b.removeprefix(bytes.fromhex('efbbbf'))); print('Backup:', backup); print('BOM removed:', not p.read_bytes().startswith(bytes.fromhex('efbbbf')))"
-
-Then rerun only the failed owner-security migration:
-
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\owner_security_migration.sql
-
-VERIFIED RESULT:
-BEGIN
-CREATE TABLE
-COMMIT
-
-The second-computer database setup completed successfully.
-
-============================================================
-END OF VERIFIED DATABASE SETUP
-============================================================
-
-
-============================================================
-PYTHON VIRTUAL ENVIRONMENT AND DEPENDENCIES
-============================================================
-
-Tested on Windows 11 with Python 3.13.17.
-
-1. Open PowerShell in the repository root folder:
-
-C:\Users\<YOUR_WINDOWS_USER>\SkyReserve
-
-2. Create the virtual environment:
-
-py -3.13 -m venv .\Backend\.venv
-
-IMPORTANT:
-Run this command from the repository root, not from inside Backend.
-
-3. Enter the Backend folder:
-
-cd .\Backend
-
-4. Activate the virtual environment:
-
-.\.venv\Scripts\Activate.ps1
-
-5. TROUBLESHOOTING: PowerShell blocks activation
-
-PROBLEM:
-PowerShell may report that running scripts is disabled on this system.
-
-VERIFIED FIX:
-Allow scripts only for the current PowerShell process:
-
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 Then activate again:
 
-.\.venv\Scripts\Activate.ps1
+    .\.venv\Scripts\Activate.ps1
 
-This temporary setting does not permanently change the computer's execution policy.
+This process-scoped setting does not permanently change the computer's
+execution policy.
 
-6. Verify Python inside the virtual environment:
+Verify Python and install the project dependencies:
 
-python --version
+    python --version
+    python -m pip install --upgrade pip
+    pip install -r .\requirements.txt
+    python -m pip check
 
-Expected major/minor version: Python 3.13.
+The verified dependency check returned:
 
-7. Upgrade pip:
+    No broken requirements found.
 
-python -m pip install --upgrade pip
+Keep the virtual environment activated while running the remaining
+Python commands. Do not upload the .venv folder to GitHub.
 
-8. Install project dependencies:
+4. CREATE THE POSTGRESQL ROLE AND DATABASE
+------------------------------------------
+Open SQL Shell (psql) from the Windows Start menu and connect to the
+local server using:
+- Host: localhost
+- Port: 5432
+- Username: postgres
+- Database: postgres
 
-pip install -r .\requirements.txt
+At the SQL prompt, create the application role:
 
-9. Check installed dependencies:
+    CREATE ROLE airline_app LOGIN;
 
-python -m pip check
+Set its password without placing the password in a command or guide:
 
-Expected result:
+    \password airline_app
 
-No broken requirements found.
+Enter the new password twice. Then create the application database:
+
+    CREATE DATABASE airline_reservation_v2 OWNER airline_app;
+
+Exit SQL Shell:
+
+    \q
+
+Keep the airline_app password private. Do not use the postgres
+administrator account as the application's database account.
+
+These commands are for a fresh installation. If the role or database
+already exists, do not create it again; inspect the existing setup.
+
+5. INITIALIZE THE DATABASE
+--------------------------
+Run the following commands from the Backend folder. The commands use
+the default PostgreSQL 18 installation path. Enter the airline_app
+password when prompted.
+
+    & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\schema.sql
+
+    & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\seed.sql
+
+Apply the feature migrations in this exact order:
+
+    & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\ai_discount_migration.sql
+
+    & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\support_migration_v2.sql
+
+    & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\notification_center_migration.sql
+
+    & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\notification_customer_reply_migration.sql
+
+    & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -v ON_ERROR_STOP=1 -f ..\Database\owner_security_migration.sql
+
+Important:
+- Run schema.sql before the migrations.
+- Use support_migration_v2.sql, not the older support_migration.sql.
+- Keep the migration order shown above.
+- Always use -v ON_ERROR_STOP=1.
+- If a command reports an error, stop and resolve it before
+  continuing with later migrations.
+- Do not rerun schema or feature migrations against an initialized
+  database unless you have a specific migration/recovery procedure.
+
+The seed.sql file is safe to re-run. It inserts missing reference data
+and demonstration flights without duplicating existing flight numbers.
+The current seed creates 27 demonstration flights across six supported
+airports: JFK, LHR, DXB, HKG, SIN, and KHI. These are demonstration
+schedules, not verified real-world airline timetables.
+
+To check the flight count after seeding:
+
+    & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U airline_app -d airline_reservation_v2 -c "SELECT COUNT(*) AS total_flights FROM flight;"
+
+The verified second-computer database returned 27.
+
+6. CONFIGURE THE BACKEND ENVIRONMENT
+------------------------------------
+Stay in the Backend folder. Create your local environment file:
+
+    Copy-Item .\.env.example .\.env
+
+Open it:
+
+    notepad .\.env
+
+Set DATABASE_URL to use your airline_app password and local database:
+
+    DATABASE_URL=postgresql://airline_app:YOUR_DATABASE_PASSWORD@127.0.0.1:5432/airline_reservation_v2
+
+Generate two different random secrets. Run this command twice:
+
+    python -c "import secrets; print(secrets.token_urlsafe(48))"
+
+Put the first result in APP_SECRET_KEY and the second in OTP_PEPPER.
+Each must be at least 32 characters, and the two values must be
+different. Do not share or commit these values.
+
+For the first local run, keep these settings:
+
+    APP_ENV=development
+    COOKIE_SECURE=false
+    REFRESH_COOKIE_SAMESITE=Strict
+    MAIL_MODE=console
+    RATELIMIT_STORAGE_URI=memory://
+    SIMULATED_PAYMENTS=true
+
+Keep the other values from .env.example unless you have a specific
+reason to change them.
+
+If the database password contains URL-reserved characters such as
+@, :, /, or #, URL-encode the password portion of DATABASE_URL.
 
 IMPORTANT:
-- Keep the virtual environment activated while installing dependencies and running the application.
-- Do not upload the .venv folder to GitHub.
-- If the environment is missing or damaged, recreate it using step 2.
-- Run the commands from the folder locations specified above.
+- .env belongs only on the local computer.
+- Never upload .env, database passwords, APP_SECRET_KEY, or OTP_PEPPER.
+- .env.example is the safe template and should contain placeholders only.
+- MAIL_MODE=console prints verification and password-reset codes in
+  the server terminal. It does not send real email.
 
-============================================================
-END OF PYTHON ENVIRONMENT SETUP
-============================================================
+7. CONFIGURE THE INITIAL OWNER PASSWORD
+---------------------------------------
+From the Backend folder, with the virtual environment activated, run:
+
+    python .\set_owner_password.py
+
+Follow the prompts to set the initial owner password. The script stores
+a secure password hash, not the plain-text password. Keep the password
+private. Do not include it in GitHub or this guide.
+
+8. START THE APPLICATION
+------------------------
+From the Backend folder, with .venv activated and .env configured, run:
+
+    & ".\.venv\Scripts\python.exe" -m waitress --listen=127.0.0.1:5000 wsgi:app
+
+Wait for Waitress to report that it is serving on:
+
+    http://127.0.0.1:5000
+
+Keep this PowerShell window open while using SkyReserve.
+
+Open a browser on the same computer and visit:
+
+    http://127.0.0.1:5000/
+
+To stop the server, press Ctrl+C in the server window.
+
+9. FIRST-RUN CHECKS
+-------------------
+On the second computer, the following were verified:
+- The database connection succeeded as airline_app.
+- The initial owner password was configured.
+- Waitress started and served the application.
+- The application opened in a browser.
+- Customer registration and sign-in both worked.
+- The database contained 27 demonstration flights.
+
+With MAIL_MODE=console, look in the server PowerShell window for
+email verification codes and password-reset codes during local tests.
+
+10. TROUBLESHOOTING
+-------------------
+PowerShell says scripts are disabled:
+    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+    .\.venv\Scripts\Activate.ps1
+
+psql.exe is not found:
+Check the default path:
+
+    Test-Path "C:\Program Files\PostgreSQL\18\bin\psql.exe"
+
+If PostgreSQL is installed elsewhere, use the psql.exe path from
+that installation.
+
+Database connection fails:
+- Confirm the postgresql-x64-18 service is running.
+- Confirm the database is airline_reservation_v2.
+- Confirm the role is airline_app.
+- Confirm the password in DATABASE_URL matches the role password.
+- URL-encode reserved characters in the password portion of DATABASE_URL.
+
+Owner password setup fails:
+Confirm that the database migrations completed successfully and that
+the application is connecting to the intended database. The owner
+password script is not intended to overwrite an already configured
+owner password.
+
+Email verification code is not arriving in an inbox:
+With MAIL_MODE=console, no email is sent. Look in the PowerShell
+window running Waitress for the code. Real Gmail delivery is optional;
+see Backend/SMTP_SETUP.txt.
+
+Port 5000 is already in use:
+Stop the other application using port 5000 before starting SkyReserve.
+
+Python dependency installation fails:
+Keep the complete pip error output. Check the Python version and
+architecture, then investigate the specific package compatibility
+issue. Do not change dependency versions at random.
+
+OPTIONAL REAL EMAIL CONFIGURATION
+---------------------------------
+For optional Gmail SMTP delivery, follow the separate guide:
+Backend/SMTP_SETUP.txt. The first local installation does not require
+a Gmail account or real email delivery.
+
+SECURITY AND DEPLOYMENT NOTES
+-----------------------------
+This guide describes a local Windows demonstration setup, not a
+production deployment.
+
+The local settings MAIL_MODE=console, SIMULATED_PAYMENTS=true,
+COOKIE_SECURE=false, and RATELIMIT_STORAGE_URI=memory:// are intended
+for local development and testing. A public deployment requires HTTPS,
+secure cookies, real email delivery, production-grade rate-limit
+storage, and a separate security and deployment review.
+
+Never commit:
+- Backend/.env
+- Database passwords or application secrets
+- The Backend/.venv folder
+- Customer uploads or local database backups
+- Temporary diagnostic files
+
+Keep Backend, Frontend, AI Algorithm, and Database together in the
+same project directory. The trained AI model and scaler files must
+remain in the AI Algorithm folder.
+
+END OF GUIDE
+============
