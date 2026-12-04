@@ -33,6 +33,10 @@ def register_frontend(app):
     def customer_flight_recovery():
         return render_template("recovery.html")
 
+    @app.get("/customer/boarding-pass")
+    def customer_boarding_pass():
+        return render_template("boarding_pass.html")
+
     @app.get("/customer/manage-booking")
     def customer_manage_booking():
         return render_template("manage_booking.html")
