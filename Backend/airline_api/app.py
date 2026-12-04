@@ -22,6 +22,8 @@ from .config import Config
 from .discount_service import recommend_discount
 from .disruption_service import create_disruption, resolve_open_disruptions
 from .disruption_routes import register_disruption_routes
+from .travel_document_service import issue_boarding_passes
+from .travel_document_routes import register_travel_document_routes
 from .mailer import send_email
 from .security import (
     create_token_pair,
@@ -1429,6 +1431,7 @@ def create_app(test_config=None):
                 """
                 SELECT b.booking_id, b.booking_reference, b.booking_date, b.status, b.total_amount,
                        COUNT(t.ticket_id) FILTER (WHERE t.status <> 'cancelled') AS ticket_count,
+                       EXISTS(SELECT 1 FROM payment p WHERE p.booking_id=b.booking_id AND p.status='completed') AS payment_completed,
                        STRING_AGG(DISTINCT f.flight_number, ', ' ORDER BY f.flight_number) AS flights
                 FROM booking b
                 LEFT JOIN ticket t ON t.booking_id = b.booking_id
@@ -1514,6 +1517,10 @@ def create_app(test_config=None):
                     "UPDATE payment SET status = 'refunded' WHERE booking_id = %s AND status = 'completed' AND payment_method = 'demo'",
                     (booking["booking_id"],),
                 )
+                cur.execute(
+                    "UPDATE electronic_boarding_pass SET status = 'revoked' WHERE booking_id = %s",
+                    (booking["booking_id"],),
+                )
         return jsonify({"booking_reference": reference, "status": "cancelled"})
 
     @app.post("/api/bookings/<string:reference>/payments/demo")
@@ -1535,6 +1542,13 @@ def create_app(test_config=None):
                 raise ApiError(
                     "Only confirmed bookings can use the demo payment route.", 409
                 )
+            visa_check = db.fetch_one(
+                conn,
+                "SELECT status FROM visa_verification WHERE booking_id = %s",
+                (booking["booking_id"],),
+            )
+            if visa_check and visa_check["status"] not in ("valid", "exempt"):
+                raise ApiError("Travel-document check is not cleared. Review the result before payment.", 409)
             existing = db.fetch_one(
                 conn,
                 "SELECT payment_id, amount, payment_date, status, transaction_ref FROM payment WHERE booking_id = %s AND status = 'completed' LIMIT 1",
@@ -1558,6 +1572,13 @@ def create_app(test_config=None):
                     )
                     result = dict(cur.fetchone())
                     payment_created = True
+            issue_boarding_passes(conn, booking["booking_id"])
+            pass_count = db.fetch_one(
+                conn,
+                "SELECT COUNT(*) AS count FROM electronic_boarding_pass WHERE booking_id = %s AND status = 'active'",
+                (booking["booking_id"],),
+            )["count"]
+        result["boarding_pass_count"] = pass_count
         result["notice"] = "Simulated payment only. No real money was processed."
         return jsonify(result), 201 if payment_created else 200
 
@@ -1767,6 +1788,10 @@ def create_app(test_config=None):
                 if status == "cancelled":
                     cur.execute(
                         "UPDATE ticket SET status = 'cancelled' WHERE flight_id = %s AND status <> 'cancelled'",
+                        (flight_id,),
+                    )
+                    cur.execute(
+                        "UPDATE electronic_boarding_pass SET status = 'revoked' WHERE ticket_id IN (SELECT ticket_id FROM ticket WHERE flight_id = %s)",
                         (flight_id,),
                     )
                     cur.execute(
@@ -3498,5 +3523,6 @@ def create_app(test_config=None):
         })
 
     register_disruption_routes(app, auth_required, ApiError)
+    register_travel_document_routes(app, auth_required, ApiError)
 
     return app
