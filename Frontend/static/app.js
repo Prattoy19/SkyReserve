@@ -694,6 +694,12 @@ $('#passengerForm')?.addEventListener('submit', async e => {
     toast(`Booking ${b.booking_reference} created.`);
   } catch (err) {
     toast(err.message, true);
+    if (state.booking) {
+      $('#visaCheckResult').textContent = 'Booking created, but the document check could not finish: ' + (err.message || 'unknown error') + '. Payment remains disabled; retry the document check or contact Support.';
+      btn.textContent = 'Booking created - check required';
+      btn.disabled = true;
+      return;
+    }
     btn.disabled = false; btn.innerHTML = '<span>Create booking</span><span>-></span>';
   }
 });
