@@ -8,6 +8,10 @@ feature.
 The frontend is served by the Flask application. A separate frontend
 build process or Node.js installation is not required.
 
+## Installation
+
+For step-by-step instructions to install and run SkyReserve on a fresh Windows computer, see the [Windows Installation Guide](Backend/INSTALLATION_GUIDE.txt).
+
 ## Features
 
 -   Search available flights.
