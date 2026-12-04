@@ -451,6 +451,7 @@ async function openBooking(f) {
   if ($('#visaNotRequired')) $('#visaNotRequired').checked = false;
   if ($('#visaCheckResult')) $('#visaCheckResult').textContent = '';
   if ($('#payButton')) $('#payButton').disabled = false;
+  if ($('#cancelCurrentBooking')) $('#cancelCurrentBooking').disabled = false;
   $('#bookingModal').classList.add('open'); $('#bookingModal').setAttribute('aria-hidden', 'false');
   $('#seatGrid').innerHTML = '<p style="color:#777;font-size:12px">Loading seats...</p>';
   try {
@@ -711,8 +712,28 @@ $('#payButton')?.addEventListener('click', async () => {
     const payment = await api(`/api/bookings/${encodeURIComponent(state.booking.booking_reference)}/payments/demo`, { method: 'POST' });
     const reference = state.booking.booking_reference;
     $('#bookingSuccess').innerHTML = `Payment completed. <b>${money(payment.amount)}</b><br>Booking reference: <b>${escapeHtml(reference)}</b><br><small>${escapeHtml(payment.notice || '')}</small><br><a class="primary-btn boarding-pass-link" href="/customer/boarding-pass?booking=${encodeURIComponent(reference)}">View e-Boarding Pass</a>`;
+    $('#cancelCurrentBooking').disabled = true;
     toast('Payment recorded and demo boarding pass issued.');
   } catch (err) { toast(err.message, true); } finally { btn.disabled = false; }
+});
+
+$('#cancelCurrentBooking')?.addEventListener('click', async () => {
+  if (!state.booking) return;
+  const button = $('#cancelCurrentBooking');
+  button.disabled = true;
+  try {
+    const reference = state.booking.booking_reference;
+    await api(`/api/bookings/${encodeURIComponent(reference)}/cancel`, { method: 'POST' });
+    state.booking = null;
+    $('#paymentPanel').classList.add('hidden');
+    $('#bookingSuccess').textContent = 'Booking cancelled. Any completed demo payment is marked refunded in the demo ledger.';
+    $('#bookButton').disabled = false;
+    $('#bookButton').innerHTML = '<span>Create booking</span><span>→</span>';
+    toast('Booking cancelled.');
+  } catch (error) {
+    toast(error.message || 'Could not cancel this booking.', true);
+    button.disabled = false;
+  }
 });
 
 /* ------------------------- Manage bookings ------------------------- */
