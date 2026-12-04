@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install test dependencies
-        run: python -m pip install pytest Pillow pytesseract PyMuPDF qrcode scikit-learn
+        run: python -m pip install Flask pytest Pillow pytesseract PyMuPDF qrcode scikit-learn
       - name: Check frontend JavaScript syntax
         run: |
           node --check Frontend/static/app.js
