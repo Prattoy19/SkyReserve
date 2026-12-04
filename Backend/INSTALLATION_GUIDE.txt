@@ -178,9 +178,10 @@ Important:
 
 The seed.sql file is safe to re-run. It inserts missing reference data
 and demonstration flights without duplicating existing flight numbers.
-The current seed creates 27 demonstration flights across six supported
-airports: JFK, LHR, DXB, HKG, SIN, and KHI. These are demonstration
-schedules, not verified real-world airline timetables.
+The recovery feature seed creates 54 demonstration flights across six
+supported airports: JFK, LHR, DXB, HKG, SIN, and KHI. It includes
+same-route alternatives for recovery demonstrations. These are
+illustrative schedules, not verified real-world airline timetables.
 
 To check the flight count after seeding:
 
