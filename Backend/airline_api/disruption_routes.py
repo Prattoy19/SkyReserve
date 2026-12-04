@@ -7,6 +7,7 @@ import psycopg2
 from flask import g, jsonify, request
 
 from . import db
+from .travel_document_service import issue_boarding_passes
 
 
 def _one(sql, params=()):
@@ -249,6 +250,13 @@ def register_disruption_routes(app, auth_required, ApiError):
                         seat_id, record["fare_class"], record["price"],
                     ),
                 )
+                paid_demo = db.fetch_one(
+                    conn,
+                    "SELECT payment_id FROM payment WHERE booking_id=%s AND status='completed' LIMIT 1",
+                    (record["booking_id"],),
+                )
+                if paid_demo:
+                    issue_boarding_passes(conn, record["booking_id"])
                 with conn.cursor() as cur:
                     cur.execute("UPDATE booking SET status = 'confirmed' WHERE booking_id = %s", (record["booking_id"],))
                     cur.execute(
