@@ -21,6 +21,14 @@ jobs:
           python-version: "3.13"
       - name: Install test dependencies
         run: python -m pip install pytest Pillow pytesseract PyMuPDF qrcode
+      - name: Check frontend JavaScript syntax
+        run: |
+          node --check Frontend/static/app.js
+          node --check Frontend/static/chatbot.js
+          node --check Frontend/static/bookings.js
+          node --check Frontend/static/boarding-pass.js
+          node --check Frontend/static/recovery.js
+          node --check Frontend/static/admin-recovery.js
       - name: Run document rule and QR-token tests
         working-directory: Backend
         env:
