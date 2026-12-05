@@ -169,6 +169,41 @@ administrator account as the application's database account.
 These commands are for a fresh installation. If the role or database
 already exists, do not create it again; inspect the existing setup.
 
+RUNNING A SECOND SKYRESERVE COPY ON THE SAME COMPUTER
+------------------------------------------------------
+If an older SkyReserve installation already uses the airline_app role
+and airline_reservation_v2 database, do not point the new copy at that
+database and do not rerun its schema or migrations.
+
+Create a separate role and database for the second copy. In SQL Shell
+(psql), connected as postgres, run:
+
+    CREATE ROLE airline_app_sky2 LOGIN;
+    \password airline_app_sky2
+    CREATE DATABASE airline_reservation_sky2 OWNER airline_app_sky2;
+
+Enter and confirm a new private password at the password prompt. Do not
+put the password in this guide or in a command that may be saved in
+PowerShell history.
+
+In the second copy's Backend/.env, use its own database URL:
+
+    DATABASE_URL=postgresql://airline_app_sky2:YOUR_SKY2_PASSWORD@127.0.0.1:5432/airline_reservation_sky2
+
+When initializing this separate database, use airline_app_sky2 and
+airline_reservation_sky2 in every psql command instead of
+airline_app and airline_reservation_v2. Apply schema.sql, seed.sql,
+and the feature migrations to the new database only. Keep the old
+installation's database, role, and .env unchanged.
+
+Before running SQL, verify the database owner:
+
+    & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U postgres -d postgres -c "SELECT d.datname, r.rolname AS owner FROM pg_database d JOIN pg_roles r ON r.oid=d.datdba WHERE d.datname='airline_reservation_sky2';"
+
+The expected database/owner pair is
+airline_reservation_sky2 / airline_app_sky2. If the database already
+exists, inspect it rather than creating or initializing it again.
+
 5. INITIALIZE THE DATABASE
 --------------------------
 Run the following commands from the Backend folder. The commands use
@@ -316,13 +351,29 @@ To stop the server, press Ctrl+C in the server window.
 
 9. FIRST-RUN CHECKS
 -------------------
-On the second computer, the following were verified:
+The original second-computer installation recorded the following
+successful checks:
 - The database connection succeeded as airline_app.
 - The initial owner password was configured.
 - Waitress started and served the application.
 - The application opened in a browser.
 - Customer registration and sign-in both worked.
-- The database contained 27 demonstration flights.
+
+A separate Sky2 installation was also tested side-by-side on a Windows
+computer without reusing or modifying the older database:
+- PostgreSQL role: airline_app_sky2.
+- Database: airline_reservation_sky2.
+- Database owner verification succeeded.
+- The schema, seed, and seven feature migrations completed successfully.
+- The seeded flight table contained 54 demonstration flights.
+- The owner password was configured.
+- Waitress served the application, and customer registration and
+  sign-in worked in a browser.
+
+The Sky2 Visa Verification route exposed an incorrect database context
+manager call during testing. The local source correction has passed
+Python syntax compilation; the full visa-upload test is still pending.
+Do not treat visa OCR as end-to-end verified until that test succeeds.
 
 With MAIL_MODE=console, look in the server PowerShell window for
 email verification codes and password-reset codes during local tests.
